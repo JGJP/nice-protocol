@@ -1,0 +1,227 @@
+# NICE: Natural Interaction in Chat Environments
+
+Version 0.1.0 (draft)
+
+## 1. Introduction
+
+NICE defines how an AI agent takes part in text chat on human messaging platforms: when it waits for a person to finish, when it acts, when it stays silent, and how it tells that a message is meant for it.
+
+The behaviour is specified for an **intake**, a component that sits between a messaging platform and an agent. Terms in this document are defined in [GLOSSARY.md](../GLOSSARY.md).
+
+### 1.1 Requirements language
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.
+
+### 1.2 Requirement IDs
+
+Each normative statement has an ID of the form `NICE-<AREA>-NNN` followed by the ADR it derives from. IDs are never reused or renumbered. Sections 3 to 9 are normative. Section 10 is guidance and carries no conformance weight.
+
+### 1.3 Scope
+
+Version 0.1 covers text chat in one-to-one and group conversations. Voice, email and channels with no human participants by design are out of scope. No wire transport is defined.
+
+## 2. Conformance
+
+**NICE-CONF-001** (ADR-0004): A conforming implementation is an intake. An agent cannot claim conformance.
+
+**NICE-CONF-002** (ADR-0004): An intake MUST NOT send messages to the platform.
+
+**NICE-CONF-003** (ADR-0010): A conforming intake MUST produce the expected outputs for every scenario in `conformance/scenarios/` whose required capabilities it supports, when run on a virtual clock with the scenario's timer values and stubbed judgement answers.
+
+## 3. Data model
+
+### 3.1 Conversations and participants
+
+**NICE-MODEL-001** (ADR-0005): The intake MUST keep separate state for each conversation. A conversation is either `direct` (this agent and one other participant) or `group`.
+
+**NICE-MODEL-002** (ADR-0006): Where the platform has threads, the intake MUST treat each thread as its own conversation.
+
+**NICE-MODEL-003** (ADR-0008): Each participant has a kind, `human` or `agent`. Where the kind is unknown the intake MUST treat the participant as `human`.
+
+### 3.2 Events
+
+The intake consumes these events. Every event carries a conversation, a timestamp and, except for `agent_done`, a sender.
+
+| Event | Meaning | Capability |
+|---|---|---|
+| `message` | A participant sent a message | always |
+| `typing_start` | A participant began typing | `typing` |
+| `typing_stop` | A participant stopped typing | `typing` |
+| `edit` | A participant changed an earlier message | `edits` |
+| `delete` | A participant removed an earlier message | `edits` |
+| `reaction` | A participant reacted to a message | `reactions` |
+| `agent_done` | The agent finished work on a dispatched turn | always |
+
+A `message` may carry `mentions` (capability `mentions`) and `reply_to` (capability `replies`).
+
+**NICE-MODEL-004** (ADR-0005): The intake MUST treat attachments, voice notes and stickers as messages and MUST NOT base any decision on their content.
+
+**NICE-MODEL-005** (ADR-0005): A `reaction` event MUST NOT open a turn, join a turn or count as addressed.
+
+**NICE-MODEL-006** (ADR-0005): A message sent by this agent MUST NOT open a turn, join a turn or count as addressed. It becomes part of the history.
+
+### 3.3 Capabilities
+
+**NICE-MODEL-007** (ADR-0004): The intake MUST be told which capabilities each conversation's platform provides: `typing`, `mentions`, `replies`, `threads`, `edits`, `reactions`, `participant_kind`.
+
+**NICE-MODEL-008** (ADR-0004): The intake MUST NOT depend on a capability that was not declared, and MUST disregard any event or message field that belongs to an undeclared capability. The fallback for each absent capability is given where the capability is used.
+
+### 3.4 Outputs
+
+The intake produces **decisions** and **notifications**.
+
+| Decision | Carries |
+|---|---|
+| `wait` | nothing |
+| `ignore` | nothing |
+| `dispatch` | the turn |
+| `prompt` | the turn, flagged incomplete |
+
+**NICE-MODEL-009** (ADR-0005): A dispatched or prompted turn MUST contain every message in the turn, in order, as last edited, and MUST NOT contain the intake's addressing results.
+
+**NICE-MODEL-010** (ADR-0005): The intake MUST make a bounded history of the conversation's earlier messages available to the agent alongside the turn.
+
+## 4. Turns
+
+**NICE-TURN-001** (ADR-0005): A turn opens with the first `message` event, from a participant other than this agent, in a conversation that has no open turn.
+
+**NICE-TURN-002** (ADR-0005): Every later `message` event in the conversation, from any participant other than this agent, MUST join the open turn.
+
+**NICE-TURN-003** (ADR-0005): A turn closes when the intake emits `dispatch`, `ignore` or `prompt` for it. The intake MUST emit exactly one of these for every turn.
+
+**NICE-TURN-004** (ADR-0005): An `edit` to a message in the open turn MUST replace that message's content. If the sender is an addressed sender, the quiet window MUST restart. An edit by any other participant MUST NOT restart it.
+
+**NICE-TURN-005** (ADR-0005): A `delete` of a message in the open turn MUST remove it from the turn and MUST NOT restart the quiet window. If the turn then has no addressed message, the intake MUST emit `ignore` without asking the addressed judgement about the messages that remain.
+
+**NICE-TURN-007** (ADR-0005): An `edit` that changes a message's mentions MUST cause the intake to resolve that message again under rules 1 to 4 of NICE-ADDR-001. If none of those rules applies, the earlier result stands and the addressed judgement MUST NOT be asked again. If the turn gains its first addressed message this way, NICE-WAIT-002 applies. If it loses its last, the intake MUST emit `ignore`.
+
+**NICE-TURN-008** (ADR-0005): An `edit` or `delete` of a message in a closed turn MUST NOT open a turn or produce a decision.
+
+**NICE-TURN-006** (ADR-0005): A turn with no addressed message MUST be closed with `ignore` as soon as its messages have been resolved as not addressed under section 5.
+
+## 5. Addressing
+
+**NICE-ADDR-001** (ADR-0006): The intake MUST resolve whether each message is addressed by applying these rules in order and stopping at the first that applies:
+
+1. The conversation is `direct`: addressed.
+2. The message mentions this agent: addressed.
+3. The message replies to a message sent by this agent: addressed.
+4. The message mentions or replies to other participants only: not addressed.
+5. Otherwise: ambiguous.
+
+Because the rules are ordered, a reply to this agent's message that mentions only another participant is addressed.
+
+**NICE-ADDR-002** (ADR-0006): Without the `mentions` capability, rule 2 and the mention part of rule 4 never apply. Without the `replies` capability, rule 3 and the reply part of rule 4 never apply.
+
+**NICE-ADDR-003** (ADR-0006): When an ambiguous message arrives in a turn that has no addressed message, the intake MUST ask the addressed judgement about it.
+
+**NICE-ADDR-004** (ADR-0006): When an ambiguous message arrives in a turn that already has an addressed message, the intake MUST NOT ask the addressed judgement. The message joins the turn and its sender does not become an addressed sender because of it.
+
+This agent having taken part in a thread does not make later messages in it addressed. A message there with no mention and no reply target is ambiguous under rule 5, as anywhere else.
+
+**NICE-ADDR-006** (ADR-0008): Messages from participants of kind `agent` MUST go through the same rules as messages from humans.
+
+## 6. Judgements
+
+| Judgement | Asked about | Answers |
+|---|---|---|
+| addressed | one ambiguous message, with the turn and history | `addressed`, `not_addressed` |
+| complete | the open turn, with history | `complete`, `incomplete` |
+| loop | the open agent-caused turn, with history | `loop`, `no_loop` |
+
+**NICE-JUDG-001** (ADR-0007): The intake MUST ask a judgement only at the points this document names.
+
+**NICE-JUDG-002** (ADR-0007): An intake MAY compute a judgement's answer by any means.
+
+A judgement fails when it returns an error or exceeds a time limit the intake sets. That limit is not a NICE timer.
+
+**NICE-JUDG-003** (ADR-0007): If the addressed judgement fails, the intake MUST treat the message as not addressed.
+
+**NICE-JUDG-004** (ADR-0007): If the complete judgement fails, the intake MUST treat the turn as incomplete.
+
+**NICE-JUDG-005** (ADR-0007): If the loop judgement fails, the intake MUST treat the answer as `loop`.
+
+## 7. Waiting
+
+### 7.1 Timers
+
+| Timer | Runs | Suggested value |
+|---|---|---|
+| typing expiry | from a `typing_start` with no `typing_stop` or message after it | 10 s |
+| quiet window | from an addressed sender's last message, with the `typing` capability | 3 s |
+| extended quiet window | the same, without the `typing` capability | 8 s |
+| incomplete-turn timeout | from an `incomplete` answer | 60 s |
+| hard cap | from the turn's first addressed message | 120 s |
+
+Suggested values are informative.
+
+**NICE-WAIT-001** (ADR-0009): Every timer MUST be configurable. The incomplete-turn timeout MUST be longer than both quiet windows, and the hard cap MUST be longer than the incomplete-turn timeout.
+
+### 7.2 Sequence
+
+**NICE-WAIT-002** (ADR-0009): When a turn gains its first addressed message, the intake MUST emit `wait` and start the hard cap. The intake MUST NOT emit `wait` at any point other than this one and NICE-WAIT-009.
+
+**NICE-WAIT-003** (ADR-0009): While any addressed sender is typing, the intake MUST NOT ask the complete judgement. A sender is typing from a `typing_start` until a `typing_stop`, a message from that sender, or the typing expiry, whichever comes first. The typing expiry runs from that sender's most recent `typing_start`.
+
+**NICE-WAIT-004** (ADR-0006): Typing by a participant who is not an addressed sender MUST NOT delay any decision.
+
+**NICE-WAIT-005** (ADR-0009): Each message from an addressed sender MUST restart the quiet window. Messages from other participants MUST NOT restart it.
+
+**NICE-WAIT-006** (ADR-0009): Without the `typing` capability, the intake MUST use the extended quiet window in place of the quiet window.
+
+**NICE-WAIT-007** (ADR-0009): When the quiet window lapses and no addressed sender is typing, the intake MUST ask the complete judgement once. If an addressed sender is typing when it lapses, the intake MUST ask as soon as no addressed sender is typing, unless a message from an addressed sender has restarted the quiet window first.
+
+**NICE-WAIT-008** (ADR-0009): On `complete`, the intake MUST emit `dispatch`, subject to section 8.
+
+**NICE-WAIT-009** (ADR-0009): On `incomplete`, the intake MUST emit `wait` and start the incomplete-turn timeout.
+
+**NICE-WAIT-010** (ADR-0009): A message, edit or `typing_start` from an addressed sender MUST cancel the incomplete-turn timeout and return the turn to the sequence at NICE-WAIT-003. If that typing ends with no message or edit, the intake MUST restart the incomplete-turn timeout without asking the complete judgement. Activity from any other participant MUST NOT cancel the timeout.
+
+**NICE-WAIT-011** (ADR-0009): When the incomplete-turn timeout lapses, the intake MUST emit `prompt`.
+
+**NICE-WAIT-012** (ADR-0009): When the hard cap lapses on an open turn, the intake MUST ask the complete judgement once, whatever else is in progress, and MUST emit `dispatch` on `complete`, subject to section 8, and `prompt` otherwise. If the quiet window or the incomplete-turn timeout lapses at the same instant, the hard cap takes precedence and the judgement is asked once.
+
+## 8. Agent loops
+
+**NICE-LOOP-006** (ADR-0008): Without the `participant_kind` capability, no turn is agent-caused and the intake MUST NOT ask the loop judgement.
+
+In this section, "handing over" a turn means emitting `dispatch` or `prompt` for it.
+
+**NICE-LOOP-001** (ADR-0008): A turn is agent-caused when all of its addressed messages were sent by participants of kind `agent`.
+
+**NICE-LOOP-002** (ADR-0008): The intake MUST count consecutive agent-caused turns handed over, per conversation. Any message from a participant of kind `human` MUST reset the count to zero.
+
+**NICE-LOOP-003** (ADR-0008): At the point where the intake would hand over an agent-caused turn, and the count is one or more, it MUST ask the loop judgement first. This comes after any complete judgement. When the count is zero it MUST NOT ask.
+
+**NICE-LOOP-004** (ADR-0008): On `loop`, the intake MUST emit `ignore` in place of handing over the turn, and MUST do the same for every later agent-caused turn in the conversation without asking the loop judgement again, until a message from a participant of kind `human` arrives. Such a turn still goes through the waiting sequence of section 7, since a human may join it before it closes.
+
+**NICE-LOOP-005** (ADR-0008): An intake MAY enforce a backstop. When the count equals the backstop at the point where the intake would hand over an agent-caused turn, the intake MUST behave as if the loop judgement had answered `loop`, without asking it.
+
+## 9. After dispatch
+
+**NICE-NOTE-001** (ADR-0011): From a `dispatch` or `prompt` until the matching `agent_done`, the agent is busy with that turn.
+
+**NICE-NOTE-002** (ADR-0011): While the agent is busy, the intake MUST send it a notification for every message that arrives in the conversation from a participant other than this agent, and for every edit or deletion of a message in the turn it is busy with or of a message it has already been notified of. A notification MUST precede any decision the same event causes.
+
+**NICE-NOTE-003** (ADR-0009): The intake MUST NOT cancel or interrupt the agent.
+
+**NICE-NOTE-004** (ADR-0011): Messages that arrive while the agent is busy open and join a new turn as usual, including addressing and the `wait` or `ignore` that follows from it, but the intake MUST NOT emit `dispatch`, `prompt` or ask the complete judgement for that turn until `agent_done`. Every timer for that turn, the hard cap included, starts at `agent_done`.
+
+**NICE-NOTE-005** (ADR-0011): `agent_done` MAY list notified messages the agent has already handled. The intake MUST remove those from the new turn. If the turn then has no addressed message, the intake MUST emit `ignore` without asking the addressed judgement about the messages that remain.
+
+## 10. Guidance for agents
+
+This section is not normative for conformance (ADR-0004). It describes what an agent behind a conforming intake SHOULD do.
+
+- **Addressing.** The turn arrives unmarked. The agent SHOULD work out which messages are meant for it and answer only those.
+- **Several requesters.** When a turn holds requests from more than one person, the agent SHOULD make clear who each part of its reply is for.
+- **Prompted turns.** On an incomplete turn, the agent SHOULD ask briefly what is missing, and MAY stay silent where a question would be noise, such as a lone greeting in a busy group.
+- **Notifications.** When notified of a message that corrects or extends the request it is working on, the agent SHOULD fold it in before replying and report it as handled in `agent_done`. When notified of an edit or deletion, it SHOULD act on the turn as it now stands.
+- **Reply placement.** The agent SHOULD reply in the thread the turn came from, and in a group SHOULD reply to or mention the requester when other messages have arrived in between.
+- **Pacing.** The agent SHOULD show a typing indicator while it works, where the platform allows, and SHOULD prefer one message over several unless the content is naturally separate.
+- **Other agents.** The agent SHOULD NOT mention another agent unless it needs something from it.
+
+## References
+
+- [RFC2119] Bradner, S., "Key words for use in RFCs to Indicate Requirement Levels", BCP 14, RFC 2119.
+- [RFC8174] Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", BCP 14, RFC 8174.
