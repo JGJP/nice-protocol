@@ -1,0 +1,39 @@
+# NICE: Natural Interaction in Chat Environments
+
+Spec-first project: ADRs, then the spec, then conformance tests, then an implementation.
+
+## ADRs
+
+- ADRs are MADR 4.0 files in `docs/adr/NNNN-title-with-dashes.md`, started from `docs/adr/adr-template.md`.
+- Add each new ADR to the table in `docs/adr/README.md`.
+- Never edit an accepted ADR apart from its status. Write a new ADR that supersedes it.
+- Any skill that writes ADRs must write them here in this format.
+
+## Forges
+
+- Issues and PRs live on GitHub only (ADR-0002).
+- Every push goes to both the GitHub and Codeberg remotes.
+
+## Research
+
+- `docs/research/prior-art.md` lists existing work and the terminology to borrow. Read it before writing spec text.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues on `JGJP/nice-protocol`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels are used unchanged. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root and ADRs in `docs/adr/`. See `docs/agents/domain.md`.
+
+## Spec and conformance
+
+- The spec is `spec/nice.md`. Every normative statement has an ID `NICE-<AREA>-NNN` and cites its ADR. Never renumber or reuse an ID.
+- Conformance scenarios are YAML files in `conformance/scenarios/`, validated by `conformance/scenario.schema.json`. Each lists the requirement IDs it covers.
+- Use the terms in `GLOSSARY.md` in spec text, scenarios and ADRs.
