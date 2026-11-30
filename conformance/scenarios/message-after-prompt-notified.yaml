@@ -1,0 +1,27 @@
+id: message-after-prompt-notified
+description: The agent is busy after a prompt as after a dispatch, so a message that follows is notified and its turn is held until agent_done.
+covers: [NICE-NOTE-001, NICE-NOTE-002, NICE-NOTE-004]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "hey, quick question" }
+  - { at: 64000, type: message, id: m2, sender: alice, text: "what's the deploy status?" }
+  - { at: 70000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: incomplete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 63000, decision: prompt, turn: [m1] }
+  - { at: 64000, notification: m2 }
+  - { at: 64000, decision: wait }
+  - { at: 73000, decision: dispatch, turn: [m2] }

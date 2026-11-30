@@ -1,0 +1,27 @@
+id: agent-sender-same-addressing-rules
+description: Messages from another agent are resolved by the same rules as a human's - ignored when aimed at someone else, judged when ambiguous, and addressed when they mention this agent.
+covers: [NICE-ADDR-006, NICE-ADDR-001]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: helper
+    kind: agent
+capabilities: [typing, mentions, replies, participant_kind]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: helper, text: "@alice your report is ready", mentions: [alice] }
+  - { at: 1000, type: message, id: m2, sender: helper, text: "Nightly backup finished." }
+  - { at: 2000, type: message, id: m3, sender: helper, text: "@nice what's the deploy status?", mentions: [nice] }
+judgements:
+  - { judgement: addressed, answer: not_addressed }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: ignore }
+  - { at: 2000, decision: wait }
+  - { at: 5000, decision: dispatch, turn: [m3] }

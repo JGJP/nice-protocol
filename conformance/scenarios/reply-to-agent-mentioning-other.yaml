@@ -1,0 +1,22 @@
+id: reply-to-agent-mentioning-other
+description: A reply to this agent's message is addressed by rule even though it mentions only another participant, because the reply rule applies before the others-only rule.
+covers: [NICE-ADDR-001, NICE-JUDG-001]
+conversation: group
+self: nice
+participants:
+  - id: bob
+  - id: carol
+capabilities: [typing, mentions, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: nice, text: "Deploy finished." }
+  - { at: 1000, type: message, id: m2, sender: bob, text: "which version? @carol needs to know", mentions: [carol], reply_to: m1 }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 1000, decision: wait }
+  - { at: 4000, decision: dispatch, turn: [m2] }

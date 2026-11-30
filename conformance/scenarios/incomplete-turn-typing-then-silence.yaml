@@ -1,0 +1,23 @@
+id: incomplete-turn-typing-then-silence
+description: After an incomplete answer the sender types and stops without sending. The typing cancels the incomplete-turn timeout, which restarts when the typing ends, with no second complete judgement.
+covers: [NICE-WAIT-010, NICE-WAIT-011]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "hey, quick question" }
+  - { at: 30000, type: typing_start, sender: alice }
+  - { at: 34000, type: typing_stop, sender: alice }
+judgements:
+  - { judgement: complete, answer: incomplete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 94000, decision: prompt, turn: [m1] }

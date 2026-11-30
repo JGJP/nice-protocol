@@ -1,0 +1,24 @@
+id: others-messages-join-addressed-turn
+description: While a turn with an addressed message is open, messages that other participants aim at each other join it instead of being ignored, and the whole turn is dispatched in order.
+covers: [NICE-TURN-002, NICE-TURN-003, NICE-MODEL-009]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+  - id: carol
+capabilities: [typing, mentions, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice what's the deploy status?", mentions: [nice] }
+  - { at: 1000, type: message, id: m2, sender: bob, text: "@carol lunch?", mentions: [carol] }
+  - { at: 2000, type: message, id: m3, sender: carol, text: "sure", reply_to: m2 }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1, m2, m3] }

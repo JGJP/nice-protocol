@@ -1,0 +1,23 @@
+id: incomplete-turn-rescued-by-message
+description: A greeting is judged incomplete, then the question arrives before the incomplete-turn timeout and the whole turn is dispatched with no prompt.
+covers: [NICE-WAIT-009, NICE-WAIT-010, NICE-WAIT-007, NICE-WAIT-008]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "hey, quick question" }
+  - { at: 20000, type: message, id: m2, sender: alice, text: "what's the deploy status?" }
+judgements:
+  - { judgement: complete, answer: incomplete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 23000, decision: dispatch, turn: [m1, m2] }

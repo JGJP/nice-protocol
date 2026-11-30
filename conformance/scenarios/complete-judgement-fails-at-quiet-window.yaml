@@ -1,0 +1,21 @@
+id: complete-judgement-fails-at-quiet-window
+description: The complete judgement fails when asked at the quiet-window lapse, so the turn is treated as incomplete, held, and prompted when nothing follows.
+covers: [NICE-JUDG-004, NICE-WAIT-009, NICE-WAIT-011]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "can you check the deploy?" }
+judgements:
+  - { judgement: complete, answer: fail }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 63000, decision: prompt, turn: [m1] }

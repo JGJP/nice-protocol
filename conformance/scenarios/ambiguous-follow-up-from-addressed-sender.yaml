@@ -1,0 +1,22 @@
+id: ambiguous-follow-up-from-addressed-sender
+description: After mentioning the agent, the same sender adds a message with no mention; it joins the turn without the addressed judgement being asked and, coming from an addressed sender, restarts the quiet window.
+covers: [NICE-ADDR-004, NICE-JUDG-001]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+capabilities: [typing, mentions, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice what's the deploy status?", mentions: [nice] }
+  - { at: 2000, type: message, id: m2, sender: alice, text: "for staging" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 5000, decision: dispatch, turn: [m1, m2] }

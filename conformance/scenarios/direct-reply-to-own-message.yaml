@@ -1,0 +1,21 @@
+id: direct-reply-to-own-message
+description: In a direct conversation a message that replies to the sender's own earlier message is still addressed, because the direct rule applies before the reply rules; it restarts the quiet window.
+covers: [NICE-ADDR-001]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, mentions, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "what's the deploy status?" }
+  - { at: 2000, type: message, id: m2, sender: alice, text: "for staging I mean", reply_to: m1 }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 5000, decision: dispatch, turn: [m1, m2] }

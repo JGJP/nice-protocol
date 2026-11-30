@@ -1,0 +1,22 @@
+id: delete-one-of-two-messages
+description: One of two addressed messages is deleted; the turn stays open, the quiet window still runs from the last message, and the dispatched turn omits the deleted message.
+covers: [NICE-TURN-005, NICE-MODEL-009]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "what's the deploy status for prod?" }
+  - { at: 1000, type: message, id: m2, sender: alice, text: "what's the deploy status for staging?" }
+  - { at: 2000, type: delete, sender: alice, target: m1 }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 4000, decision: dispatch, turn: [m2] }

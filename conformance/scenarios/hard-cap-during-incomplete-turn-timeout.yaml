@@ -1,0 +1,25 @@
+id: hard-cap-during-incomplete-turn-timeout
+description: A second incomplete answer starts an incomplete-turn timeout that would outlast the hard cap. The hard cap lapses first, the complete judgement is asked again and the turn is prompted then.
+covers: [NICE-WAIT-009, NICE-WAIT-010, NICE-WAIT-012]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "hey" }
+  - { at: 61000, type: message, id: m2, sender: alice, text: "quick question" }
+judgements:
+  - { judgement: complete, answer: incomplete }
+  - { judgement: complete, answer: incomplete }
+  - { judgement: complete, answer: incomplete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 64000, decision: wait }
+  - { at: 120000, decision: prompt, turn: [m1, m2] }

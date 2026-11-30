@@ -1,0 +1,24 @@
+id: mention-of-agent-and-others
+description: A group message that mentions this agent is addressed by rule even though it also mentions another participant and replies to someone else's message.
+covers: [NICE-ADDR-001, NICE-JUDG-001]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+  - id: carol
+capabilities: [typing, mentions, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: carol, text: "@bob is the deploy done?", mentions: [bob] }
+  - { at: 1000, type: message, id: m2, sender: alice, text: "@bob @nice either of you know?", mentions: [bob, nice], reply_to: m1 }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: wait }
+  - { at: 4000, decision: dispatch, turn: [m2] }

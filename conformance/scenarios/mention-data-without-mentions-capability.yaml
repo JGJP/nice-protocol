@@ -1,0 +1,25 @@
+id: mention-data-without-mentions-capability
+description: Without the mentions capability, mention data on a message is disregarded, so a message that mentions this agent and one that mentions someone else are both ambiguous and go to the addressed judgement.
+covers: [NICE-ADDR-002, NICE-MODEL-008, NICE-ADDR-003]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+capabilities: [typing, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice lol", mentions: [nice] }
+  - { at: 1000, type: message, id: m2, sender: alice, text: "@bob or the agent, what's the deploy status?", mentions: [bob] }
+judgements:
+  - { judgement: addressed, answer: not_addressed }
+  - { judgement: addressed, answer: addressed }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: wait }
+  - { at: 4000, decision: dispatch, turn: [m2] }

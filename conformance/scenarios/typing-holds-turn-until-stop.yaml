@@ -1,0 +1,22 @@
+id: typing-holds-turn-until-stop
+description: An addressed sender is typing when the quiet window lapses, so the complete judgement waits until the typing stops without a message.
+covers: [NICE-WAIT-003, NICE-WAIT-007, NICE-WAIT-008]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "can you check the deploy?" }
+  - { at: 2000, type: typing_start, sender: alice }
+  - { at: 6000, type: typing_stop, sender: alice }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 6000, decision: dispatch, turn: [m1] }

@@ -1,0 +1,19 @@
+id: addressed-judgement-fails
+description: The addressed judgement fails on an ambiguous group message, so the message counts as not addressed and the turn is ignored.
+covers: [NICE-JUDG-003]
+conversation: group
+self: nice
+participants:
+  - id: bob
+capabilities: [typing, mentions, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: bob, text: "can the agent tell us the deploy status?" }
+judgements:
+  - { judgement: addressed, answer: fail }
+expect:
+  - { at: 0, decision: ignore }

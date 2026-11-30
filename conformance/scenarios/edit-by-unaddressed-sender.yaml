@@ -1,0 +1,23 @@
+id: edit-by-unaddressed-sender
+description: A participant whose ambiguous message joined an addressed turn is not an addressed sender, so their edit does not restart the quiet window.
+covers: [NICE-TURN-004, NICE-ADDR-004]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+capabilities: [typing, mentions, replies, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice what's the deploy status?", mentions: [nice] }
+  - { at: 1000, type: message, id: m2, sender: bob, text: "i think its done" }
+  - { at: 2000, type: edit, sender: bob, target: m2, text: "I think it's done" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1, m2] }

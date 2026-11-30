@@ -1,0 +1,27 @@
+id: held-turn-timers-start-at-agent-done
+description: Every timer of a turn held while the agent is busy starts at agent_done, including the hard cap, so an incomplete held turn is prompted after the incomplete-turn timeout with no hard-cap judgement in between.
+covers: [NICE-NOTE-004]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "what's the deploy status?" }
+  - { at: 4000, type: message, id: m2, sender: alice, text: "oh and one more thing" }
+  - { at: 100000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: incomplete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 4000, notification: m2 }
+  - { at: 4000, decision: wait }
+  - { at: 103000, decision: wait }
+  - { at: 163000, decision: prompt, turn: [m2] }

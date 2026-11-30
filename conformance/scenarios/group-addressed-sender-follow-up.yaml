@@ -1,0 +1,22 @@
+id: group-addressed-sender-follow-up
+description: In a group, a follow-up with no mention from a participant who is already an addressed sender restarts the quiet window.
+covers: [NICE-WAIT-005, NICE-ADDR-004]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice", mentions: [nice] }
+  - { at: 2000, type: message, id: m2, sender: alice, text: "what's the deploy status?" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 5000, decision: dispatch, turn: [m1, m2] }

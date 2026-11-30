@@ -1,0 +1,21 @@
+id: hard-cap-while-typing
+description: The hard cap lapses while an addressed sender is still typing, and the complete judgement is asked anyway.
+covers: [NICE-WAIT-003, NICE-WAIT-012]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 5000
+  hard_cap: 10000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "can you check the deploy?" }
+  - { at: 2000, type: typing_start, sender: alice }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 10000, decision: dispatch, turn: [m1] }

@@ -1,0 +1,21 @@
+id: delete-addressed-message-leaves-chatter
+description: The only addressed message of a group turn is deleted while another participant's unjudged ambiguous message remains; the turn has no addressed message and is ignored without asking the addressed judgement.
+covers: [NICE-TURN-005, NICE-JUDG-001]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+capabilities: [typing, mentions, replies, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice what's the deploy status?", mentions: [nice] }
+  - { at: 1000, type: message, id: m2, sender: bob, text: "good question" }
+  - { at: 2000, type: delete, sender: alice, target: m1 }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 2000, decision: ignore }

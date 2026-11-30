@@ -1,0 +1,28 @@
+id: edit-of-notified-message-while-busy
+description: While the agent is busy, an edit to a message it was already notified of is notified too, and the held turn carries the message once.
+covers: [NICE-NOTE-002]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "what's the deploy status?" }
+  - { at: 4000, type: message, id: m2, sender: alice, text: "for prod" }
+  - { at: 6000, type: edit, sender: alice, target: m2, text: "for staging" }
+  - { at: 20000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 4000, notification: m2 }
+  - { at: 4000, decision: wait }
+  - { at: 6000, notification: m2 }
+  - { at: 23000, decision: dispatch, turn: [m2] }

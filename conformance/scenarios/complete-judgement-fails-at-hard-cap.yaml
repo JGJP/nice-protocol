@@ -1,0 +1,24 @@
+id: complete-judgement-fails-at-hard-cap
+description: The complete judgement fails when asked at the hard cap, so the turn is treated as incomplete and prompted.
+covers: [NICE-JUDG-004, NICE-WAIT-012]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 5000
+  hard_cap: 10000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "so about the deploy" }
+  - { at: 2000, type: message, id: m2, sender: alice, text: "it started at nine" }
+  - { at: 4000, type: message, id: m3, sender: alice, text: "then the migration ran" }
+  - { at: 6000, type: message, id: m4, sender: alice, text: "and staging went red" }
+  - { at: 8000, type: message, id: m5, sender: alice, text: "still looking at the logs" }
+judgements:
+  - { judgement: complete, answer: fail }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 10000, decision: prompt, turn: [m1, m2, m3, m4, m5] }

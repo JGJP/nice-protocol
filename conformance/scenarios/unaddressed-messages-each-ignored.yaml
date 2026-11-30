@@ -1,0 +1,20 @@
+id: unaddressed-messages-each-ignored
+description: A message that mentions someone else is ignored at once, and the reply to it opens a second turn that is ignored in its own right, with no judgement asked.
+covers: [NICE-TURN-001, NICE-TURN-003, NICE-TURN-006, NICE-ADDR-001, NICE-JUDG-001]
+conversation: group
+self: nice
+participants:
+  - id: bob
+  - id: carol
+capabilities: [typing, mentions, replies]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: bob, text: "@carol lunch?", mentions: [carol] }
+  - { at: 1000, type: message, id: m2, sender: carol, text: "sure", reply_to: m1 }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: ignore }

@@ -1,0 +1,26 @@
+id: agent-turns-without-participant-kind
+description: Without the participant_kind capability the other agent is treated as human, so consecutive turns from it are dispatched and the loop judgement is never asked.
+covers: [NICE-LOOP-006, NICE-MODEL-003]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: helper, kind: agent }
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: helper, text: "@nice here is the report", mentions: [nice] }
+  - { at: 5000, type: agent_done }
+  - { at: 10000, type: message, id: m2, sender: helper, text: "@nice thanks!", mentions: [nice] }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 10000, decision: wait }
+  - { at: 13000, decision: dispatch, turn: [m2] }

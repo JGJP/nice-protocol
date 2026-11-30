@@ -1,0 +1,22 @@
+id: typing-ended-by-message
+description: A message ends its sender's typing and restarts the quiet window, so the turn is dispatched one quiet window after it and not at the typing expiry.
+covers: [NICE-WAIT-003, NICE-WAIT-005, NICE-WAIT-007]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "can you check the deploy?" }
+  - { at: 2000, type: typing_start, sender: alice }
+  - { at: 5000, type: message, id: m2, sender: alice, text: "the staging one" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 8000, decision: dispatch, turn: [m1, m2] }

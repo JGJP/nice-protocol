@@ -1,0 +1,11 @@
+# Requirements that a scenario cannot exercise, with the reason.
+NICE-CONF-001: Defines what can conform.
+NICE-CONF-002: The scenario format has no output for platform messages.
+NICE-CONF-003: Defines conformance in terms of the scenarios themselves.
+NICE-MODEL-001: A scenario is a single conversation.
+NICE-MODEL-002: A scenario is a single conversation.
+NICE-MODEL-007: Capabilities are scenario input.
+NICE-MODEL-010: History is not an output of a scenario.
+NICE-JUDG-002: Judgements are stubbed.
+NICE-WAIT-001: Timers are scenario input.
+NICE-NOTE-003: The scenario format has no output for cancelling or interrupting the agent.

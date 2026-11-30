@@ -1,0 +1,25 @@
+id: unknown-kind-treated-as-human
+description: A participant whose kind the platform does not report is treated as human, so its second consecutive dispatched turn is not agent-caused and no loop judgement is asked.
+covers: [NICE-MODEL-003]
+conversation: group
+self: nice
+participants:
+  - id: buildbot
+capabilities: [typing, mentions, participant_kind]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: buildbot, text: "@nice build 41 failed", mentions: [nice] }
+  - { at: 5000, type: agent_done }
+  - { at: 6000, type: message, id: m2, sender: buildbot, text: "@nice build 42 failed", mentions: [nice] }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 6000, decision: wait }
+  - { at: 9000, decision: dispatch, turn: [m2] }

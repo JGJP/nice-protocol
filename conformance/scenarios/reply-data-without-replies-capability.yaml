@@ -1,0 +1,26 @@
+id: reply-data-without-replies-capability
+description: Without the replies capability, reply targets are disregarded, so a reply to this agent's message and a reply to someone else's are both ambiguous and go to the addressed judgement.
+covers: [NICE-ADDR-002, NICE-MODEL-008, NICE-ADDR-003]
+conversation: group
+self: nice
+participants:
+  - id: bob
+  - id: carol
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: nice, text: "Deploy finished." }
+  - { at: 1000, type: message, id: m2, sender: bob, text: "finally", reply_to: m1 }
+  - { at: 2000, type: message, id: m3, sender: carol, text: "can someone roll it back?", reply_to: m2 }
+judgements:
+  - { judgement: addressed, answer: not_addressed }
+  - { judgement: addressed, answer: addressed }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 1000, decision: ignore }
+  - { at: 2000, decision: wait }
+  - { at: 5000, decision: dispatch, turn: [m3] }

@@ -1,0 +1,28 @@
+id: handled-leaves-no-addressed-message
+description: When the handled message was the held turn's only addressed message, the turn is ignored at agent_done even though an unaddressed message remains in it.
+covers: [NICE-NOTE-005]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice what's the deploy status?", mentions: [nice] }
+  - { at: 4000, type: message, id: m2, sender: alice, text: "@nice for staging too", mentions: [nice] }
+  - { at: 5000, type: message, id: m3, sender: bob, text: "it was fine this morning" }
+  - { at: 9000, type: agent_done, handled: [m2] }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 4000, notification: m2 }
+  - { at: 4000, decision: wait }
+  - { at: 5000, notification: m3 }
+  - { at: 9000, decision: ignore }

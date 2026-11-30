@@ -1,0 +1,21 @@
+id: own-message-opens-no-turn
+description: The agent's own message in a direct conversation opens no turn and is not addressed; the next human message opens a turn that does not contain it.
+covers: [NICE-MODEL-006, NICE-TURN-001]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: nice, text: "Reminder: the deploy window opens at noon." }
+  - { at: 5000, type: message, id: m2, sender: alice, text: "can you move it to one?" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 5000, decision: wait }
+  - { at: 8000, decision: dispatch, turn: [m2] }

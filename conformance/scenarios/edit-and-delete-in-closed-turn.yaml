@@ -1,0 +1,20 @@
+id: edit-and-delete-in-closed-turn
+description: After a turn was ignored, editing its message to mention this agent and then deleting it produce nothing.
+covers: [NICE-TURN-008]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@bob lunch?", mentions: [bob] }
+  - { at: 5000, type: edit, sender: alice, target: m1, text: "@nice lunch?", mentions: [nice] }
+  - { at: 9000, type: delete, sender: alice, target: m1 }
+expect:
+  - { at: 0, decision: ignore }

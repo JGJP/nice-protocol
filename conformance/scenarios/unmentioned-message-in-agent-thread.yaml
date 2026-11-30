@@ -1,0 +1,20 @@
+id: unmentioned-message-in-agent-thread
+description: The conversation is a thread in which this agent has already posted; a later message with no mention and no reply target is not addressed by rule but ambiguous, and the judgement says not addressed.
+covers: [NICE-ADDR-001, NICE-ADDR-003]
+conversation: group
+self: nice
+participants:
+  - id: bob
+capabilities: [typing, mentions, replies, threads]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: nice, text: "Deploy finished." }
+  - { at: 1000, type: message, id: m2, sender: bob, text: "nice, heading to lunch then" }
+judgements:
+  - { judgement: addressed, answer: not_addressed }
+expect:
+  - { at: 1000, decision: ignore }

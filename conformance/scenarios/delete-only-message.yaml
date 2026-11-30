@@ -1,0 +1,19 @@
+id: delete-only-message
+description: The sender deletes the only message of an open turn, so the turn is ignored and the complete judgement is never asked.
+covers: [NICE-TURN-005, NICE-TURN-003]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "what's the deploy status?" }
+  - { at: 1000, type: delete, sender: alice, target: m1 }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 1000, decision: ignore }

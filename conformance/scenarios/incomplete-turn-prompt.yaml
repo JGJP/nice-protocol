@@ -1,0 +1,21 @@
+id: incomplete-turn-prompt
+description: A greeting with no question is held, then handed to the agent as incomplete when nothing follows.
+covers: [NICE-WAIT-009, NICE-WAIT-011, NICE-TURN-003]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "hey, quick question" }
+judgements:
+  - { judgement: complete, answer: incomplete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 63000, decision: prompt, turn: [m1] }

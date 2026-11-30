@@ -1,0 +1,22 @@
+id: burst-coalesced-direct
+description: Three quick messages in a direct conversation are dispatched as one turn after the quiet window.
+covers: [NICE-ADDR-001, NICE-TURN-001, NICE-TURN-002, NICE-WAIT-002, NICE-WAIT-005, NICE-WAIT-007, NICE-WAIT-008]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "hey" }
+  - { at: 1500, type: message, id: m2, sender: alice, text: "quick question" }
+  - { at: 4000, type: message, id: m3, sender: alice, text: "what's the deploy status?" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 7000, decision: dispatch, turn: [m1, m2, m3] }

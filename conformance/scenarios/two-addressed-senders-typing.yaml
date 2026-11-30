@@ -1,0 +1,26 @@
+id: two-addressed-senders-typing
+description: Two addressed senders are typing when the quiet window lapses, and the complete judgement is asked only when the second of them stops.
+covers: [NICE-WAIT-003, NICE-WAIT-007]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice can you check the deploy?", mentions: [nice] }
+  - { at: 500, type: message, id: m2, sender: bob, text: "@nice and the staging one too", mentions: [nice] }
+  - { at: 2000, type: typing_start, sender: alice }
+  - { at: 2500, type: typing_start, sender: bob }
+  - { at: 5000, type: typing_stop, sender: alice }
+  - { at: 7000, type: typing_stop, sender: bob }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 7000, decision: dispatch, turn: [m1, m2] }

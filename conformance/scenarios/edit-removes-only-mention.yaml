@@ -1,0 +1,20 @@
+id: edit-removes-only-mention
+description: The only addressed message is edited to mention someone else instead, so the turn has nothing addressed and is ignored.
+covers: [NICE-TURN-007]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice what's the deploy status?", mentions: [nice] }
+  - { at: 1000, type: edit, sender: alice, target: m1, text: "@bob what's the deploy status?", mentions: [bob] }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 1000, decision: ignore }

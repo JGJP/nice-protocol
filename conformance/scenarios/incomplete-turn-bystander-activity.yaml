@@ -1,0 +1,26 @@
+id: incomplete-turn-bystander-activity
+description: During the incomplete-turn timeout a participant who is not an addressed sender types and sends a message to someone else. The message joins the turn but the timeout runs on and the prompt is not delayed.
+covers: [NICE-WAIT-004, NICE-WAIT-011]
+conversation: group
+self: nice
+participants:
+  - id: alice
+  - id: bob
+  - id: carol
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "@nice hey, quick question", mentions: [nice] }
+  - { at: 20000, type: typing_start, sender: bob }
+  - { at: 22000, type: message, id: m2, sender: bob, text: "@carol lunch?", mentions: [carol] }
+  - { at: 62000, type: typing_start, sender: bob }
+judgements:
+  - { judgement: complete, answer: incomplete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 63000, decision: prompt, turn: [m1, m2] }

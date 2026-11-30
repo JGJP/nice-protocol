@@ -1,0 +1,21 @@
+id: first-agent-turn-no-loop-judgement
+description: The first turn addressed only by another agent is dispatched without asking the loop judgement.
+covers: [NICE-LOOP-003]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: helper, kind: agent }
+capabilities: [typing, mentions, participant_kind]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: helper, text: "@nice here is the report", mentions: [nice] }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }

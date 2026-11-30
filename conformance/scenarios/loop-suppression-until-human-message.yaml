@@ -1,0 +1,38 @@
+id: loop-suppression-until-human-message
+description: After a loop answer, a later agent-caused turn is ignored without asking the loop judgement again; a human message, even one not addressed to this agent, ends the suppression and resets the count, so the next agent-caused turn is dispatched with no loop judgement.
+covers: [NICE-LOOP-002, NICE-LOOP-004]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: carol }
+  - { id: helper, kind: agent }
+capabilities: [typing, mentions, participant_kind]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: helper, text: "@nice here is the report", mentions: [nice] }
+  - { at: 5000, type: agent_done }
+  - { at: 10000, type: message, id: m2, sender: helper, text: "@nice thanks!", mentions: [nice] }
+  - { at: 20000, type: message, id: m3, sender: helper, text: "@nice you are welcome too", mentions: [nice] }
+  - { at: 30000, type: message, id: m4, sender: alice, text: "@carol lunch?", mentions: [carol] }
+  - { at: 40000, type: message, id: m5, sender: helper, text: "@nice new report is ready", mentions: [nice] }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: loop, answer: loop }
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 10000, decision: wait }
+  - { at: 13000, decision: ignore }
+  - { at: 20000, decision: wait }
+  - { at: 23000, decision: ignore }
+  - { at: 30000, decision: ignore }
+  - { at: 40000, decision: wait }
+  - { at: 43000, decision: dispatch, turn: [m5] }
