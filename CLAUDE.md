@@ -37,3 +37,8 @@ Single-context: `GLOSSARY.md` at the root and ADRs in `docs/adr/`. See `docs/age
 - The spec is `spec/nice.md`. Every normative statement has an ID `NICE-<AREA>-NNN` and cites its ADR. Never renumber or reuse an ID.
 - Conformance scenarios are YAML files in `conformance/scenarios/`, validated by `conformance/scenario.schema.json`. Each lists the requirement IDs it covers.
 - Use the terms in `GLOSSARY.md` in spec text, scenarios and ADRs.
+
+## Reference intake
+
+- `reference/` is a Rust crate with the reference intake (`src/lib.rs`) and a runner for the scenarios (`tests/conformance.rs`). Run `cargo test` there after any change to the spec, a scenario or the intake.
+- When the intake and a scenario disagree, work out from the spec text which is wrong. If the spec does not say, fix the spec first.
