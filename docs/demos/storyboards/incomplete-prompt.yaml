@@ -1,0 +1,19 @@
+title: An unfinished turn times out and the agent asks
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 16
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: alice, for: 0.8 }
+  - { at: 1.2, message: alice, text: "hey, I have a question about the release" }
+  - { at: 1.2, intake: wait, note: "turn open, quiet window running" }
+  - { at: 1.2, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 4.2, intake: judgement, note: "is the turn complete? incomplete" }
+  - { at: 4.2, timer: "incomplete-turn timeout", for: 5.0, full: 5.0 }
+  - { at: 5.6, intake: wait, note: "incomplete turn, waiting for the rest" }
+  - { at: 9.2, intake: prompt, note: "timeout lapsed: agent should ask what is missing" }
+  - { at: 9.6, typing: nice, for: 1.6 }
+  - { at: 11.2, message: nice, text: "Happy to help! What would you like to know about the release?" }

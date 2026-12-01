@@ -1,0 +1,23 @@
+title: The hard cap ends a turn that never goes quiet
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 17
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: alice, for: 0.8 }
+  - { at: 1.2, message: alice, text: "we need to move the launch" }
+  - { at: 1.2, intake: wait, note: "turn open, hard cap started" }
+  - { at: 1.2, timer: "hard cap", for: 8.4, full: 8.4 }
+  - { at: 2.0, typing: alice, for: 1.6 }
+  - { at: 3.6, message: alice, text: "marketing isn't ready" }
+  - { at: 3.6, intake: wait, note: "Alice keeps the turn open" }
+  - { at: 4.4, typing: alice, for: 1.8 }
+  - { at: 6.2, message: alice, text: "so the new date is" }
+  - { at: 7.0, typing: alice, for: 2.6 }
+  - { at: 9.6, intake: judgement, note: "hard cap lapsed: is the turn complete?" }
+  - { at: 10.8, intake: prompt, note: "judged incomplete: agent should ask" }
+  - { at: 11.2, typing: nice, for: 1.6 }
+  - { at: 12.8, message: nice, text: "Understood, the launch is moving. What's the new date?" }

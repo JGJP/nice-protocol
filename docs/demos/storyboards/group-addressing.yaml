@@ -1,0 +1,23 @@
+title: In a group, only messages aimed at the agent open a turn
+room: "#team"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  bob: { name: Bob, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 15.5
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: bob, for: 0.8 }
+  - { at: 1.2, message: bob, text: "@Alice lunch at noon?" }
+  - { at: 1.2, intake: ignore, note: "mentions only Alice: not for this agent" }
+  - { at: 2.4, typing: alice, for: 1.0 }
+  - { at: 3.4, message: alice, text: "@Bob sure, see you there" }
+  - { at: 3.4, intake: ignore, note: "mentions only Bob: not for this agent" }
+  - { at: 4.8, typing: alice, for: 1.4 }
+  - { at: 6.2, message: alice, text: "@Nice what's the deploy status?" }
+  - { at: 6.2, intake: wait, note: "mentions this agent: turn open" }
+  - { at: 6.2, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 9.2, intake: dispatch, note: "quiet window lapsed, turn is complete" }
+  - { at: 9.6, typing: nice, for: 1.6 }
+  - { at: 11.2, message: nice, text: "@Alice the last deploy went out at 14:02 and is healthy." }

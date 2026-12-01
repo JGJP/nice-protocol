@@ -1,0 +1,18 @@
+title: A failed judgement leaves the agent silent
+room: "#team"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  bob: { name: Bob, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 11.5
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.6, typing: alice, for: 1.0 }
+  - { at: 1.6, message: alice, text: "could someone restart the staging server?" }
+  - { at: 1.6, intake: judgement, note: "no mention or reply: who is it for?" }
+  - { at: 3.2, intake: judgement, note: "the addressed judgement failed" }
+  - { at: 4.8, intake: ignore, note: "fails quiet: treated as not addressed" }
+  - { at: 6.2, typing: bob, for: 1.2 }
+  - { at: 7.4, message: bob, text: "@Alice on it" }
+  - { at: 7.4, intake: ignore, note: "mentions only Alice: not for this agent" }

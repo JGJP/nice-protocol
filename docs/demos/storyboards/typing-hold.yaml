@@ -1,0 +1,21 @@
+title: The intake holds while the sender is still typing
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 17
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: alice, for: 0.8 }
+  - { at: 1.2, message: alice, text: "can you check something for me" }
+  - { at: 1.2, intake: wait, note: "turn open, quiet window running" }
+  - { at: 1.2, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 2.4, typing: alice, for: 5.0 }
+  - { at: 4.2, intake: wait, note: "quiet window lapsed, Alice is still typing" }
+  - { at: 7.4, message: alice, text: "did last night's backup finish?" }
+  - { at: 7.4, intake: wait, note: "new message restarts the quiet window" }
+  - { at: 7.4, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 10.4, intake: dispatch, note: "quiet and nobody typing: turn is complete" }
+  - { at: 10.8, typing: nice, for: 1.8 }
+  - { at: 12.6, message: nice, text: "Yes, the backup finished at 02:14 with no errors." }

@@ -1,0 +1,19 @@
+title: An edit restarts the wait and the agent sees the final text
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 12.5
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: alice, for: 0.8 }
+  - { at: 1.2, message: alice, id: m1, text: "deploy the api to staging" }
+  - { at: 1.2, intake: wait, note: "turn open, quiet window running" }
+  - { at: 1.2, timer: "quiet window", for: 1.8, full: 3.0 }
+  - { at: 3.0, edit: m1, text: "deploy the api to production" }
+  - { at: 3.0, intake: wait, note: "edit by the sender restarts the quiet window" }
+  - { at: 3.0, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 6.0, intake: dispatch, note: "turn handed over as last edited" }
+  - { at: 6.4, typing: nice, for: 1.6 }
+  - { at: 8.0, message: nice, text: "Deploying the api to production now." }

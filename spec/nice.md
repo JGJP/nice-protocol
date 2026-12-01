@@ -89,6 +89,10 @@ The intake produces **decisions** and **notifications**.
 
 **NICE-TURN-003** (ADR-0005): A turn closes when the intake emits `dispatch`, `ignore` or `prompt` for it. The intake MUST emit exactly one of these for every turn.
 
+![Alice edits her message while the intake is waiting; the quiet window restarts and the agent receives the edited text.](../docs/demos/edit-restarts.svg)
+
+*Illustration only. The timings shown are examples.*
+
 **NICE-TURN-004** (ADR-0005): An `edit` to a message in the open turn MUST replace that message's content. If the sender is an addressed sender, the quiet window MUST restart. An edit by any other participant MUST NOT restart it.
 
 **NICE-TURN-005** (ADR-0005): A `delete` of a message in the open turn MUST remove it from the turn and MUST NOT restart the quiet window. If the turn then has no addressed message, the intake MUST emit `ignore` without asking the addressed judgement about the messages that remain.
@@ -101,6 +105,10 @@ The intake produces **decisions** and **notifications**.
 
 ## 5. Addressing
 
+![In a group, messages that mention other people are ignored; a message that mentions the agent opens a turn and is answered.](../docs/demos/group-addressing.svg)
+
+*Illustration only. The timings shown are examples.*
+
 **NICE-ADDR-001** (ADR-0006): The intake MUST resolve whether each message is addressed by applying these rules in order and stopping at the first that applies:
 
 1. The conversation is `direct`: addressed.
@@ -112,6 +120,10 @@ The intake produces **decisions** and **notifications**.
 Because the rules are ordered, a reply to this agent's message that mentions only another participant is addressed.
 
 **NICE-ADDR-002** (ADR-0006): Without the `mentions` capability, rule 2 and the mention part of rule 4 never apply. Without the `replies` capability, rule 3 and the reply part of rule 4 never apply.
+
+![Two messages with no mention or reply are judged; one is not addressed and is ignored, the other is addressed and is answered.](../docs/demos/ambiguous-message.svg)
+
+*Illustration only. The timings shown are examples.*
 
 **NICE-ADDR-003** (ADR-0006): When an ambiguous message arrives in a turn that has no addressed message, the intake MUST ask the addressed judgement about it.
 
@@ -134,6 +146,10 @@ This agent having taken part in a thread does not make later messages in it addr
 **NICE-JUDG-002** (ADR-0007): An intake MAY compute a judgement's answer by any means.
 
 A judgement fails when it returns an error or exceeds a time limit the intake sets. That limit is not a NICE timer.
+
+![The addressed judgement fails on an ambiguous message, so the intake ignores it and the agent stays silent.](../docs/demos/judgement-fails.svg)
+
+*Illustration only. The timings shown are examples.*
 
 **NICE-JUDG-003** (ADR-0007): If the addressed judgement fails, the intake MUST treat the message as not addressed.
 
@@ -159,7 +175,15 @@ Suggested values are informative.
 
 ### 7.2 Sequence
 
+![Alice sends three quick messages; the intake waits through each quiet window and dispatches once, and the agent replies once.](../docs/demos/burst-coalesced.svg)
+
+*Illustration only. The timings shown are examples.*
+
 **NICE-WAIT-002** (ADR-0009): When a turn gains its first addressed message, the intake MUST emit `wait` and start the hard cap. The intake MUST NOT emit `wait` at any point other than this one and NICE-WAIT-009.
+
+![The quiet window lapses while Alice is still typing; the intake keeps waiting until her next message and a fresh quiet window.](../docs/demos/typing-hold.svg)
+
+*Illustration only. The timings shown are examples.*
 
 **NICE-WAIT-003** (ADR-0009): While any addressed sender is typing, the intake MUST NOT ask the complete judgement. A sender is typing from a `typing_start` until a `typing_stop`, a message from that sender, or the typing expiry, whichever comes first. The typing expiry runs from that sender's most recent `typing_start`.
 
@@ -173,15 +197,27 @@ Suggested values are informative.
 
 **NICE-WAIT-008** (ADR-0009): On `complete`, the intake MUST emit `dispatch`, subject to section 8.
 
+![Alice's message is judged incomplete; the incomplete-turn timeout lapses and the agent asks what is missing.](../docs/demos/incomplete-prompt.svg)
+
+*Illustration only. The timings shown are examples.*
+
 **NICE-WAIT-009** (ADR-0009): On `incomplete`, the intake MUST emit `wait` and start the incomplete-turn timeout.
 
 **NICE-WAIT-010** (ADR-0009): A message, edit or `typing_start` from an addressed sender MUST cancel the incomplete-turn timeout and return the turn to the sequence at NICE-WAIT-003. If that typing ends with no message or edit, the intake MUST restart the incomplete-turn timeout without asking the complete judgement. Activity from any other participant MUST NOT cancel the timeout.
 
 **NICE-WAIT-011** (ADR-0009): When the incomplete-turn timeout lapses, the intake MUST emit `prompt`.
 
+![Alice keeps sending and typing until the hard cap lapses; the turn is judged incomplete and the agent asks for the rest.](../docs/demos/hard-cap.svg)
+
+*Illustration only. The timings shown are examples.*
+
 **NICE-WAIT-012** (ADR-0009): When the hard cap lapses on an open turn, the intake MUST ask the complete judgement once, whatever else is in progress, and MUST emit `dispatch` on `complete`, subject to section 8, and `prompt` otherwise. If the quiet window or the incomplete-turn timeout lapses at the same instant, the hard cap takes precedence and the judgement is asked once.
 
 ## 8. Agent loops
+
+![Another agent thanks this agent twice; the second turn is judged a loop and ignored.](../docs/demos/agent-loop.svg)
+
+*Illustration only. The timings shown are examples.*
 
 **NICE-LOOP-006** (ADR-0008): Without the `participant_kind` capability, no turn is agent-caused and the intake MUST NOT ask the loop judgement.
 
@@ -198,6 +234,10 @@ In this section, "handing over" a turn means emitting `dispatch` or `prompt` for
 **NICE-LOOP-005** (ADR-0008): An intake MAY enforce a backstop. When the count equals the backstop at the point where the intake would hand over an agent-caused turn, the intake MUST behave as if the loop judgement had answered `loop`, without asking it.
 
 ## 9. After dispatch
+
+![Alice sends a follow-up while the agent is working; the agent is notified, folds it into its reply, and the held turn is ignored.](../docs/demos/busy-notification.svg)
+
+*Illustration only. The timings shown are examples.*
 
 **NICE-NOTE-001** (ADR-0011): From a `dispatch` or `prompt` until the matching `agent_done`, the agent is busy with that turn.
 

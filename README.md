@@ -13,6 +13,12 @@ The behaviour is specified for an **intake**: a component between the messaging 
 
 Most of this is rules and timers. A model is consulted only for three narrow judgements: whether an ambiguous message is addressed to the agent, whether a turn is complete enough to act on, and whether two agents are stuck in a loop.
 
+## See it
+
+![Ten short chat scenes showing each kind of interaction NICE defines, with the intake's decision under each.](docs/demos/overview.svg)
+
+Each scene also appears in the [spec](spec/nice.md) beside the requirements it illustrates. The timings are examples.
+
 ## Status
 
 Draft, version 0.1.0. The spec, the conformance scenarios and the reference intake agree with each other, but nothing has been run against a real platform yet.
@@ -26,6 +32,7 @@ Draft, version 0.1.0. The spec, the conformance scenarios and the reference inta
 | [`conformance/`](conformance) | Language-neutral YAML scenarios: timed events in, expected decisions out. See its [README](conformance/README.md) for the rules a runner follows. |
 | [`reference/`](reference) | A reference intake in Rust and a runner for the scenarios. |
 | [`docs/adr/`](docs/adr) | The decisions behind the spec, as MADR records. |
+| [`docs/demos/`](docs/demos) | Animated illustrations and the storyboards they are rendered from by `scripts/render_demo.py`. |
 | [`GLOSSARY.md`](GLOSSARY.md) | The terms the spec uses. |
 | [`docs/research/prior-art.md`](docs/research/prior-art.md) | Existing work and how it compares. |
 

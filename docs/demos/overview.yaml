@@ -1,0 +1,12 @@
+title: NICE interactions
+scenes:
+  - burst-coalesced
+  - typing-hold
+  - incomplete-prompt
+  - hard-cap
+  - group-addressing
+  - ambiguous-message
+  - judgement-fails
+  - edit-restarts
+  - agent-loop
+  - busy-notification

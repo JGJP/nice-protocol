@@ -1,0 +1,24 @@
+title: A message with no mention or reply is judged
+room: "#team"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  bob: { name: Bob, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 16
+steps:
+  - { at: 0, message: alice, text: "@Nice deploy the api to staging please" }
+  - { at: 0, message: nice, text: "@Alice on it, deploying the api to staging now." }
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 1.0, typing: bob, for: 1.0 }
+  - { at: 2.0, message: bob, text: "anyone want a coffee?" }
+  - { at: 2.0, intake: judgement, note: "no mention or reply: who is it for?" }
+  - { at: 3.4, intake: ignore, note: "judged not addressed" }
+  - { at: 4.6, typing: alice, for: 1.2 }
+  - { at: 5.8, message: alice, text: "is it live yet?" }
+  - { at: 5.8, intake: judgement, note: "no mention or reply: who is it for?" }
+  - { at: 7.2, intake: wait, note: "judged addressed: turn open" }
+  - { at: 7.2, timer: "quiet window", for: 2.6, full: 2.6 }
+  - { at: 9.8, intake: dispatch, note: "quiet window lapsed, turn is complete" }
+  - { at: 10.2, typing: nice, for: 1.4 }
+  - { at: 11.6, message: nice, text: "@Alice yes, staging went live a minute ago." }

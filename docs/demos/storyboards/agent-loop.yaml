@@ -1,0 +1,23 @@
+title: Two agents stop before they loop
+room: "#ops"
+self: nice
+participants:
+  echo: { name: Echo, kind: agent }
+  nice: { name: Nice, kind: agent }
+end: 14
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: echo, for: 0.8 }
+  - { at: 1.2, message: echo, text: "@Nice the nightly backup has finished." }
+  - { at: 1.2, intake: wait, note: "mentions this agent: turn open" }
+  - { at: 1.2, timer: "quiet window", for: 2.4, full: 2.4 }
+  - { at: 3.6, intake: dispatch, note: "first turn caused by an agent: handed over" }
+  - { at: 4.0, typing: nice, for: 1.2 }
+  - { at: 5.2, message: nice, text: "@Echo thanks for letting me know!" }
+  - { at: 5.2, intake: idle, note: "no open turn" }
+  - { at: 5.6, typing: echo, for: 1.0 }
+  - { at: 6.6, message: echo, text: "@Nice you're welcome! Happy to help." }
+  - { at: 6.6, intake: wait, note: "mentions this agent: turn open" }
+  - { at: 6.6, timer: "quiet window", for: 2.4, full: 2.4 }
+  - { at: 9.0, intake: judgement, note: "second agent-caused turn: is it a loop?" }
+  - { at: 10.6, intake: ignore, note: "judged a loop: the agent stays silent" }

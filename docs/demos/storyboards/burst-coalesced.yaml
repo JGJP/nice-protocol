@@ -1,0 +1,22 @@
+title: Several quick messages are answered once
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 15
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: alice, for: 0.8 }
+  - { at: 1.2, message: alice, text: "hey" }
+  - { at: 1.2, intake: wait, note: "turn open, Alice may send more" }
+  - { at: 1.2, timer: "quiet window", for: 1.0, full: 3.0 }
+  - { at: 2.2, typing: alice, for: 1.0 }
+  - { at: 3.2, message: alice, text: "quick question" }
+  - { at: 3.2, timer: "quiet window", for: 1.2, full: 3.0 }
+  - { at: 4.4, typing: alice, for: 1.4 }
+  - { at: 5.8, message: alice, text: "what's the deploy status?" }
+  - { at: 5.8, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 8.8, intake: dispatch, note: "quiet window lapsed, turn is complete" }
+  - { at: 9.2, typing: nice, for: 1.8 }
+  - { at: 11.0, message: nice, text: "Hi Alice! The last deploy went out at 14:02 and is healthy." }
