@@ -21,7 +21,11 @@ Each scene also appears in the [spec](spec/nice.md) beside the requirements it i
 
 ## Try it
 
+**[Open the playground](https://jgjp.github.io/nice-protocol/)**
+
 The playground in [`site/`](site) runs the reference intake in your browser as WebAssembly. You chat as any participant, human or agent, and watch each decision, timer and judgement as it happens. The agent's replies are pre-written, and the three judgements are answered by simple coded rules that you can override.
+
+To run it locally:
 
 ```sh
 rustup target add wasm32-unknown-unknown   # once
