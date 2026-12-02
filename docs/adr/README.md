@@ -15,3 +15,4 @@ Architecture decision records in [MADR 4.0](https://adr.github.io/madr/) format.
 | [0009](0009-named-timers-with-informative-values.md) | Fix the waiting sequence and timer names, and keep timer values informative | accepted |
 | [0010](0010-abstract-interface-yaml-fixtures-single-spec.md) | Specify an abstract interface with schemas, YAML conformance fixtures and a single spec document | accepted |
 | [0011](0011-hold-the-next-turn-until-the-agent-is-done.md) | Hold the next turn until the agent reports it is done | accepted |
+| [0012](0012-reference-intake-in-its-own-repository.md) | Keep the reference intake and the playground in their own repository | accepted |

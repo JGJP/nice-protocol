@@ -21,17 +21,9 @@ Each scene also appears in the [spec](spec/nice.md) beside the requirements it i
 
 ## Try it
 
-**[Open the playground](https://jgjp.github.io/nice-protocol/)**
+**[Open the playground](https://jgjp.github.io/nice-intake/)**
 
-The playground in [`site/`](site) runs the reference intake in your browser as WebAssembly. You chat as any participant, human or agent, and watch each decision, timer and judgement as it happens. The agent's replies are pre-written, and the three judgements are answered by simple coded rules that you can override.
-
-To run it locally:
-
-```sh
-rustup target add wasm32-unknown-unknown   # once
-scripts/build_site.sh
-python3 -m http.server -d site 8000        # then open http://localhost:8000
-```
+You chat as any participant, human or agent, and watch each decision, timer and judgement of the reference intake as it happens. The playground and the reference intake live in [nice-intake](https://github.com/JGJP/nice-intake).
 
 ## Status
 
@@ -44,9 +36,7 @@ Draft, version 0.1.0. The spec, the conformance scenarios and the reference inta
 | [`spec/nice.md`](spec/nice.md) | The spec. Every requirement has an ID such as `NICE-WAIT-007` and cites the decision behind it. |
 | [`spec/schemas/`](spec/schemas) | JSON Schema for the intake's events, decisions and notifications. |
 | [`conformance/`](conformance) | Language-neutral YAML scenarios: timed events in, expected decisions out. See its [README](conformance/README.md) for the rules a runner follows. |
-| [`reference/`](reference) | A reference intake in Rust and a runner for the scenarios. |
 | [`docs/adr/`](docs/adr) | The decisions behind the spec, as MADR records. |
-| [`site/`](site) | The playground: a static page and a small crate that builds the reference intake to WebAssembly. |
 | [`docs/demos/`](docs/demos) | Animated illustrations and the storyboards they are rendered from by `scripts/render_demo.py`. |
 | [`GLOSSARY.md`](GLOSSARY.md) | The terms the spec uses. |
 | [`docs/research/prior-art.md`](docs/research/prior-art.md) | Existing work and how it compares. |
@@ -55,12 +45,13 @@ Draft, version 0.1.0. The spec, the conformance scenarios and the reference inta
 
 ```sh
 uv run scripts/check_conformance.py   # scenarios are valid and every requirement is covered
-cargo test --manifest-path reference/Cargo.toml   # the reference intake passes every scenario
 ```
+
+The reference intake is checked against these scenarios in [nice-intake](https://github.com/JGJP/nice-intake).
 
 ## Testing your own intake
 
-Write a runner that loads each file in `conformance/scenarios/`, feeds its events to your intake on a virtual clock, answers the judgements from the scenario's stubs, and compares the outputs with `expect`. [`reference/tests/conformance.rs`](reference/tests/conformance.rs) is a working example.
+Write a runner that loads each file in `conformance/scenarios/`, feeds its events to your intake on a virtual clock, answers the judgements from the scenario's stubs, and compares the outputs with `expect`. [`tests/conformance.rs`](https://github.com/JGJP/nice-intake/blob/main/tests/conformance.rs) in nice-intake is a working example.
 
 ## Contributing
 
@@ -70,5 +61,5 @@ Issues and pull requests are on [GitHub](https://github.com/JGJP/nice-protocol).
 
 Copyright 2026 J Garcia.
 
-- Code, schemas and conformance scenarios (`reference/`, `site/`, `scripts/`, `conformance/`, `spec/schemas/`) are under either the [MIT licence](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option.
+- Code, schemas and conformance scenarios (`scripts/`, `conformance/`, `spec/schemas/`) are under either the [MIT licence](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option.
 - The spec, the glossary and everything in `docs/` are under [Creative Commons Attribution 4.0](LICENSE-CC-BY).
