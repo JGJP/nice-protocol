@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NICE playground</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>NICE playground</h1>
+  <p>Chat as any participant and watch the reference intake decide. The agent's replies are pre-written. <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md">Read the spec</a></p>
+</header>
+<main>
+  <section class="chat">
+    <div class="chat-head">
+      <strong id="room"></strong>
+      <button type="button" id="reset">Reset conversation</button>
+    </div>
+    <div id="messages"></div>
+    <div id="context" hidden><span id="context-text"></span><button type="button" id="context-cancel">Cancel</button></div>
+    <form id="composer">
+      <label>Speaking as <select id="identity"></select></label>
+      <input id="text" autocomplete="off" placeholder="Type a message. Use @Nice, @Alice, @Bob or @Echo to mention.">
+      <button>Send</button>
+    </form>
+  </section>
+  <aside>
+    <section>
+      <h2>Intake</h2>
+      <p class="status"><span id="pill" class="pill idle">idle</span> <span id="note"></span></p>
+      <div class="timer"><span>quiet window</span><div class="track"><div id="bar-quiet"></div></div></div>
+      <div class="timer"><span>incomplete-turn timeout</span><div class="track"><div id="bar-incomplete"></div></div></div>
+      <div class="timer"><span>hard cap</span><div class="track"><div id="bar-cap"></div></div></div>
+    </section>
+    <section>
+      <h2>Judgements</h2>
+      <p class="hint">Simple coded rules answer by default. Force an answer or a failure to reach any path in the spec.</p>
+      <label>addressed <select id="judge-addressed"><option value="auto">rules decide</option><option value="yes">addressed</option><option value="no">not addressed</option><option value="fail">fail</option></select></label>
+      <label>complete <select id="judge-complete"><option value="auto">rules decide</option><option value="yes">complete</option><option value="no">incomplete</option><option value="fail">fail</option></select></label>
+      <label>loop <select id="judge-loop"><option value="auto">rules decide</option><option value="yes">loop</option><option value="no">no loop</option><option value="fail">fail</option></select></label>
+    </section>
+    <section id="settings">
+      <h2>Settings</h2>
+      <p class="hint">Changing a setting starts a new conversation.</p>
+      <label>conversation <select id="kind"><option value="group">group</option><option value="direct">direct</option></select></label>
+      <fieldset>
+        <legend>capabilities</legend>
+        <label><input type="checkbox" data-capability="typing" checked> typing</label>
+        <label><input type="checkbox" data-capability="mentions" checked> mentions</label>
+        <label><input type="checkbox" data-capability="replies" checked> replies</label>
+        <label><input type="checkbox" data-capability="edits" checked> edits</label>
+        <label><input type="checkbox" data-capability="reactions" checked> reactions</label>
+        <label><input type="checkbox" data-capability="participant_kind" checked> participant_kind</label>
+      </fieldset>
+      <fieldset>
+        <legend>timers, in seconds</legend>
+        <p><button type="button" data-preset="suggested">Suggested values</button> <button type="button" data-preset="fast">Fast</button></p>
+        <label>typing expiry <input type="number" min="1" data-timer="typing_expiry"></label>
+        <label>quiet window <input type="number" min="1" data-timer="quiet_window"></label>
+        <label>extended quiet window <input type="number" min="1" data-timer="extended_quiet_window"></label>
+        <label>incomplete-turn timeout <input type="number" min="1" data-timer="incomplete_turn_timeout"></label>
+        <label>hard cap <input type="number" min="1" data-timer="hard_cap"></label>
+      </fieldset>
+      <label>backstop <input type="number" min="1" id="backstop" placeholder="none"></label>
+      <label>agent works for, in seconds <input type="number" min="0" id="agent-delay" value="4"></label>
+      <label><input type="checkbox" id="fold" checked> agent folds messages it is notified of into its reply</label>
+    </section>
+    <section>
+      <h2>Try this</h2>
+      <ul class="hint">
+        <li>Send "hey", then "quick question", then a real question, each before the quiet window lapses.</li>
+        <li>Send a message and keep typing a second one past the quiet window.</li>
+        <li>Send "hey, I have a question" and wait for the timeout.</li>
+        <li>In the group, send "@Bob lunch?", then "@Nice what's the deploy status?".</li>
+        <li>Send a second message while the agent is working, with folding on and then off.</li>
+        <li>Speak as Echo: mention @Nice, then thank it for its reply.</li>
+        <li>Edit a message while the intake waits, or delete the only addressed one.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Log</h2>
+      <ol id="log"></ol>
+    </section>
+  </aside>
+</main>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

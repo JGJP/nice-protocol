@@ -19,6 +19,16 @@ Most of this is rules and timers. A model is consulted only for three narrow jud
 
 Each scene also appears in the [spec](spec/nice.md) beside the requirements it illustrates. The timings are examples.
 
+## Try it
+
+The playground in [`site/`](site) runs the reference intake in your browser as WebAssembly. You chat as any participant, human or agent, and watch each decision, timer and judgement as it happens. The agent's replies are pre-written, and the three judgements are answered by simple coded rules that you can override.
+
+```sh
+rustup target add wasm32-unknown-unknown   # once
+scripts/build_site.sh
+python3 -m http.server -d site 8000        # then open http://localhost:8000
+```
+
 ## Status
 
 Draft, version 0.1.0. The spec, the conformance scenarios and the reference intake agree with each other, but nothing has been run against a real platform yet.
@@ -32,6 +42,7 @@ Draft, version 0.1.0. The spec, the conformance scenarios and the reference inta
 | [`conformance/`](conformance) | Language-neutral YAML scenarios: timed events in, expected decisions out. See its [README](conformance/README.md) for the rules a runner follows. |
 | [`reference/`](reference) | A reference intake in Rust and a runner for the scenarios. |
 | [`docs/adr/`](docs/adr) | The decisions behind the spec, as MADR records. |
+| [`site/`](site) | The playground: a static page and a small crate that builds the reference intake to WebAssembly. |
 | [`docs/demos/`](docs/demos) | Animated illustrations and the storyboards they are rendered from by `scripts/render_demo.py`. |
 | [`GLOSSARY.md`](GLOSSARY.md) | The terms the spec uses. |
 | [`docs/research/prior-art.md`](docs/research/prior-art.md) | Existing work and how it compares. |
@@ -50,3 +61,10 @@ Write a runner that loads each file in `conformance/scenarios/`, feeds its event
 ## Contributing
 
 Issues and pull requests are on [GitHub](https://github.com/JGJP/nice-protocol). The repository is also pushed to [Codeberg](https://codeberg.org/setter/nice-protocol).
+
+## Licence
+
+Copyright 2026 J Garcia.
+
+- Code, schemas and conformance scenarios (`reference/`, `site/`, `scripts/`, `conformance/`, `spec/schemas/`) are under either the [MIT licence](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE), at your option.
+- The spec, the glossary and everything in `docs/` are under [Creative Commons Attribution 4.0](LICENSE-CC-BY).

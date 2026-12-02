@@ -105,6 +105,15 @@ pub trait Judge {
     fn is_loop(&mut self, turn: &[Message]) -> Option<bool>;
 }
 
+/// What an open turn is waiting on. For display; not part of the protocol.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Waiting {
+    AgentDone,
+    QuietWindow(Time),
+    TypingToEnd,
+    IncompleteTurnTimeout(Time),
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
     /// The agent is busy with the previous turn; no timer runs.
@@ -174,6 +183,20 @@ impl Conversation {
 
     pub fn has_open_turn(&self) -> bool {
         self.turn.is_some()
+    }
+
+    pub fn waiting(&self) -> Option<Waiting> {
+        self.turn.as_ref().map(|turn| match turn.phase {
+            Phase::Held => Waiting::AgentDone,
+            Phase::Quiet(at) => Waiting::QuietWindow(at),
+            Phase::AskWhenTypingEnds | Phase::IncompleteTyping => Waiting::TypingToEnd,
+            Phase::Incomplete(at) => Waiting::IncompleteTurnTimeout(at),
+        })
+    }
+
+    /// When the open turn's hard cap lapses.
+    pub fn hard_cap(&self) -> Option<Time> {
+        self.turn.as_ref().and_then(|turn| turn.hard_cap)
     }
 
     fn has(&self, capability: Capability) -> bool {

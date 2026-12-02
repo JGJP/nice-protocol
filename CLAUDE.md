@@ -42,3 +42,10 @@ Single-context: `GLOSSARY.md` at the root and ADRs in `docs/adr/`. See `docs/age
 
 - `reference/` is a Rust crate with the reference intake (`src/lib.rs`) and a runner for the scenarios (`tests/conformance.rs`). Run `cargo test` there after any change to the spec, a scenario or the intake.
 - When the intake and a scenario disagree, work out from the spec text which is wrong. If the spec does not say, fix the spec first.
+
+## Playground
+
+- `site/` is a static page with no build step apart from the engine. `site/engine/` wraps the reference intake for WebAssembly; `scripts/build_site.sh` builds it to `site/nice_engine.wasm`, which is not committed.
+- The page must run the reference intake unchanged. Put behaviour in `reference/`, never in `site/engine/` or the JavaScript.
+- The judgement rules and the agent's replies in `site/app.js` are stand-ins, not part of the protocol.
+- `.github/workflows/pages.yml` deploys `site/` to GitHub Pages on every push to `main`.
