@@ -62,7 +62,7 @@
           "properties": { "type": { "enum": ["delete", "reaction"] }, "sender": { "type": "string" }, "target": { "type": "string" } }
         },
         {
-          "properties": { "type": { "const": "agent_done" }, "handled": { "type": "array", "items": { "type": "string" } } }
+          "properties": { "type": { "const": "agent_done" } }
         }
       ]
     },
@@ -84,16 +84,26 @@
       },
       "oneOf": [
         { "properties": { "decision": { "enum": ["wait", "ignore"] } } },
-        { "required": ["turn"], "properties": { "decision": { "enum": ["dispatch", "prompt"] }, "turn": { "$ref": "#/$defs/turn" } } }
+        {
+          "required": ["turn"],
+          "properties": {
+            "decision": { "enum": ["dispatch", "prompt"] },
+            "turn": { "$ref": "#/$defs/turn" },
+            "history": { "description": "Earlier messages handed over with the turn, in order.", "type": "array", "items": { "$ref": "#/$defs/message" } },
+            "response": { "description": "Present on a dispatch.", "enum": ["full", "minimal"] },
+            "effect": { "description": "Present when the turn is handed over while the agent is busy.", "enum": ["separate", "change", "cancel"] }
+          }
+        }
       ]
     },
     "notification": {
       "type": "object",
-      "required": ["conversation", "timestamp", "event"],
+      "required": ["notification", "conversation", "timestamp"],
       "properties": {
+        "notification": { "enum": ["edit", "delete", "acknowledge"] },
         "conversation": { "type": "string" },
         "timestamp": { "type": "integer" },
-        "event": { "$ref": "#/$defs/event" }
+        "event": { "description": "The edit or delete event, for those notifications.", "$ref": "#/$defs/event" }
       }
     }
   }

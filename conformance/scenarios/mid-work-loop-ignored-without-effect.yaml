@@ -1,0 +1,26 @@
+id: mid-work-loop-ignored-without-effect
+description: A mid-work turn that the loop judgement turns into ignore is not handed over, so the effect judgement is not asked.
+covers: [NICE-NOTE-008, NICE-LOOP-003]
+conversation: group
+self: nice
+participants:
+  - { id: echo, kind: agent }
+capabilities: [typing, mentions, participant_kind]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: echo, mentions: [nice], text: "the nightly backup has finished" }
+  - { at: 5000, type: message, id: m2, sender: echo, mentions: [nice], text: "you are welcome" }
+  - { at: 9000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: loop, answer: loop }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 5000, decision: wait }
+  - { at: 8000, decision: ignore }

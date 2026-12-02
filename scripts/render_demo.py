@@ -43,7 +43,7 @@ STYLE = (
     ".name{font-size:11px;fill:#6b7280}.initial{font-size:13px;font-weight:600;fill:#fff}"
     ".badge{font-size:11px;font-weight:700;fill:#fff}.caption{font-size:10px;font-weight:700;fill:#6b7280;letter-spacing:.08em}"
     ".pill{font-size:12px;font-weight:600}.note{font-size:12px;fill:#4b5563}.timer{font-size:9px;fill:#6b7280}"
-    ".edited{font-size:10px;font-style:italic;fill:#6b7280}"
+    ".edited{font-size:10px;font-style:italic;fill:#6b7280}.emoji{font-size:13px}"
     "@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}"
     ".dot{animation:dot 1.2s infinite}.d1{animation-delay:.2s}.d2{animation-delay:.4s}"
 )
@@ -88,8 +88,9 @@ def layout(board):
         if first:
             y += 16
         height = max(len(lines) for lines in wrapped) * LINE + 16
-        slots.append({"step": step, "versions": list(zip(versions, wrapped)), "first": first, "label_y": label_y, "y": y})
-        y += height
+        reactions = [s for s in steps if "reaction" in s and s["to"] == step.get("id")]
+        slots.append({"step": step, "versions": list(zip(versions, wrapped)), "first": first, "label_y": label_y, "y": y, "height": height, "reactions": reactions})
+        y += height + (14 if reactions else 0)
         previous = person
     return slots, y + 16
 
@@ -163,6 +164,15 @@ def render(board, t0, total, frame, slots, chat_bottom):
             body.append(show(version["at"], until, parts, slide=not i))
         if slot["first"]:
             body.append(show(slot["step"]["at"], end - FADE, heading(person, slot), slide=True))
+        # A reaction hangs off the bottom edge of the bubble it is given to.
+        for reaction in slot["reactions"]:
+            x = W - PAD - AVATAR - 8 - 46 if person == me else PAD + AVATAR + 8 + 12
+            y = slot["y"] + slot["height"] - 8
+            chip = (
+                f'<rect x="{x}" y="{y}" width="34" height="22" rx="11" fill="#ffffff" stroke="#d1d5db"/>'
+                f'<text x="{x + 17}" y="{y + 16}" class="emoji" text-anchor="middle">{escape(reaction["emoji"])}</text>'
+            )
+            body.append(show(reaction["at"], end - FADE, chip, slide=True))
 
     # A typing indicator sits where that person's next message will appear, or failing that, where anyone's will.
     for step in steps:

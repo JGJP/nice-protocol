@@ -14,5 +14,9 @@ Architecture decision records in [MADR 4.0](https://adr.github.io/madr/) format.
 | [0008](0008-agent-loops-judged-not-counted.md) | Detect agent-to-agent loops with a judgement, with an optional numeric backstop | accepted |
 | [0009](0009-named-timers-with-informative-values.md) | Fix the waiting sequence and timer names, and keep timer values informative | accepted |
 | [0010](0010-abstract-interface-yaml-fixtures-single-spec.md) | Specify an abstract interface with schemas, YAML conformance fixtures and a single spec document | accepted |
-| [0011](0011-hold-the-next-turn-until-the-agent-is-done.md) | Hold the next turn until the agent reports it is done | accepted |
+| [0011](0011-hold-the-next-turn-until-the-agent-is-done.md) | Hold the next turn until the agent reports it is done | superseded by ADR-0013 |
 | [0012](0012-reference-intake-in-its-own-repository.md) | Keep the reference intake and the playground in their own repository | accepted |
+| [0013](0013-hand-over-turns-mid-work-with-an-effect.md) | Hand over turns while the agent is busy, with a judged effect on the work | accepted |
+| [0014](0014-acknowledgement-timeout.md) | Tell a silent busy agent to acknowledge when a timer lapses | accepted |
+| [0015](0015-response-judgement-for-minimal-turns.md) | Judge whether a dispatched turn calls for a full reply or a minimal sign | accepted |
+| [0016](0016-history-is-specified-and-testable.md) | Specify what the history holds and make it testable | accepted |

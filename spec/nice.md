@@ -1,6 +1,6 @@
 # NICE: Natural Interaction in Chat Environments
 
-Version 0.1.0 (draft)
+Version 0.2.0 (draft)
 
 ## 1. Introduction
 
@@ -50,7 +50,7 @@ The intake consumes these events. Every event carries a conversation, a timestam
 | `edit` | A participant changed an earlier message | `edits` |
 | `delete` | A participant removed an earlier message | `edits` |
 | `reaction` | A participant reacted to a message | `reactions` |
-| `agent_done` | The agent finished work on a dispatched turn | always |
+| `agent_done` | The agent has no work left in progress in the conversation | always |
 
 A `message` may carry `mentions` (capability `mentions`) and `reply_to` (capability `replies`).
 
@@ -74,12 +74,24 @@ The intake produces **decisions** and **notifications**.
 |---|---|
 | `wait` | nothing |
 | `ignore` | nothing |
-| `dispatch` | the turn |
-| `prompt` | the turn, flagged incomplete |
+| `dispatch` | the turn, its response, and its effect when handed over mid-work |
+| `prompt` | the turn, flagged incomplete, and its effect when handed over mid-work |
+
+A notification tells a busy agent one of three things: a message it was handed has been edited (`edit`), a message it was handed has been deleted (`delete`), or it should say that it has started (`acknowledge`). Section 9 says when each is sent.
 
 **NICE-MODEL-009** (ADR-0005): A dispatched or prompted turn MUST contain every message in the turn, in order, as last edited, and MUST NOT contain the intake's addressing results.
 
 **NICE-MODEL-010** (ADR-0005): The intake MUST make a bounded history of the conversation's earlier messages available to the agent alongside the turn.
+
+![Bob tells Alice about a failed deploy, which the intake ignores; Alice then asks the agent to look into it, and the turn is handed over with Bob's message in its history.](../docs/demos/reference-earlier-message.svg)
+
+*Illustration only. The timings shown are examples.*
+
+**NICE-MODEL-011** (ADR-0016): The history MUST be the most recent messages of the conversation that are not in the turn, up to the history limit, in order and as last edited. It MUST include messages from every participant, this agent included, whether or not they were addressed and whatever decision closed their turn. It MUST NOT include deleted messages or the intake's addressing results.
+
+**NICE-MODEL-012** (ADR-0016): With the `replies` capability, when a message in a handed-over turn replies to a message that is in neither the turn nor the history, the intake MUST add that message to the history, in its place in the conversation's order.
+
+The history limit is a number of messages and is configurable. A suggested value is 50, which is informative.
 
 ## 4. Turns
 
@@ -140,6 +152,8 @@ This agent having taken part in a thread does not make later messages in it addr
 | addressed | one ambiguous message, with the turn and history | `addressed`, `not_addressed` |
 | complete | the open turn, with history | `complete`, `incomplete` |
 | loop | the open agent-caused turn, with history | `loop`, `no_loop` |
+| effect | a turn about to be handed over mid-work, with the turns handed over since the agent became busy and history | `separate`, `change`, `cancel` |
+| response | a turn about to be dispatched, with history | `full`, `minimal` |
 
 **NICE-JUDG-001** (ADR-0007): The intake MUST ask a judgement only at the points this document names.
 
@@ -157,6 +171,10 @@ A judgement fails when it returns an error or exceeds a time limit the intake se
 
 **NICE-JUDG-005** (ADR-0007): If the loop judgement fails, the intake MUST treat the answer as `loop`.
 
+**NICE-JUDG-006** (ADR-0013): If the effect judgement fails, the intake MUST treat the answer as `separate`.
+
+**NICE-JUDG-007** (ADR-0015): If the response judgement fails, the intake MUST treat the answer as `full`.
+
 ## 7. Waiting
 
 ### 7.1 Timers
@@ -168,6 +186,7 @@ A judgement fails when it returns an error or exceeds a time limit the intake se
 | extended quiet window | the same, without the `typing` capability | 8 s |
 | incomplete-turn timeout | from an `incomplete` answer | 60 s |
 | hard cap | from the turn's first addressed message | 120 s |
+| acknowledgement timeout | from a `dispatch` or `prompt`, until this agent sends a message or reaction or reports `agent_done` | 5 s |
 
 Suggested values are informative.
 
@@ -213,6 +232,18 @@ Suggested values are informative.
 
 **NICE-WAIT-012** (ADR-0009): When the hard cap lapses on an open turn, the intake MUST ask the complete judgement once, whatever else is in progress, and MUST emit `dispatch` on `complete`, subject to section 8, and `prompt` otherwise. If the quiet window or the incomplete-turn timeout lapses at the same instant, the hard cap takes precedence and the judgement is asked once.
 
+### 7.3 Response
+
+Some turns call for no answer in words: thanks, an "ok", a sign-off. The response of a dispatched turn says which kind it is: `full` when it calls for a reply, `minimal` when a sign that it was seen is enough.
+
+![Alice thanks the agent for its answer; the turn is dispatched as minimal and the agent reacts with a thumbs-up, with no reply.](../docs/demos/minimal-reaction.svg)
+
+*Illustration only. The timings shown are examples.*
+
+**NICE-RESP-001** (ADR-0015): At the point where the intake would emit `dispatch`, it MUST ask the response judgement, after any complete, loop and effect judgement, and the `dispatch` MUST carry the answer.
+
+**NICE-RESP-002** (ADR-0015): The intake MUST NOT ask the response judgement for a turn it closes with `prompt` or `ignore`, and a `prompt` MUST NOT carry a response.
+
 ## 8. Agent loops
 
 ![Another agent thanks this agent twice; the second turn is judged a loop and ignored.](../docs/demos/agent-loop.svg)
@@ -233,30 +264,62 @@ In this section, "handing over" a turn means emitting `dispatch` or `prompt` for
 
 **NICE-LOOP-005** (ADR-0008): An intake MAY enforce a backstop. When the count equals the backstop at the point where the intake would hand over an agent-caused turn, the intake MUST behave as if the loop judgement had answered `loop`, without asking it.
 
-## 9. After dispatch
+## 9. While the agent works
 
-![Alice sends a follow-up while the agent is working; the agent is notified, folds it into its reply, and the held turn is ignored.](../docs/demos/busy-notification.svg)
-
-*Illustration only. The timings shown are examples.*
-
-**NICE-NOTE-001** (ADR-0011): From a `dispatch` or `prompt` until the matching `agent_done`, the agent is busy with that turn.
-
-**NICE-NOTE-002** (ADR-0011): While the agent is busy, the intake MUST send it a notification for every message that arrives in the conversation from a participant other than this agent, and for every edit or deletion of a message in the turn it is busy with or of a message it has already been notified of. A notification MUST precede any decision the same event causes.
+**NICE-NOTE-006** (ADR-0013): The agent is busy from a `dispatch` or `prompt` emitted while it is not busy until the next `agent_done`. An `agent_done` that arrives while the agent is not busy MUST have no effect.
 
 **NICE-NOTE-003** (ADR-0009): The intake MUST NOT cancel or interrupt the agent.
 
-**NICE-NOTE-004** (ADR-0011): Messages that arrive while the agent is busy open and join a new turn as usual, including addressing and the `wait` or `ignore` that follows from it, but the intake MUST NOT emit `dispatch`, `prompt` or ask the complete judgement for that turn until `agent_done`. Every timer for that turn, the hard cap included, starts at `agent_done`.
+**NICE-NOTE-007** (ADR-0013): While the agent is busy, the intake MUST apply sections 4 to 8 exactly as it does when the agent is not busy. Messages open and join turns, and being busy MUST NOT delay any decision.
 
-**NICE-NOTE-005** (ADR-0011): `agent_done` MAY list notified messages the agent has already handled. The intake MUST remove those from the new turn. If the turn then has no addressed message, the intake MUST emit `ignore` without asking the addressed judgement about the messages that remain.
+### 9.1 Mid-work turns
+
+A turn handed over while the agent is busy is a mid-work turn. Its effect says how it bears on the work in progress: `separate` when it is another matter, `change` when it alters the work, `cancel` when it calls the work off.
+
+![While the agent migrates a database, Alice asks an unrelated question; the turn is handed over mid-work as separate and the agent answers without stopping.](../docs/demos/mid-work-separate.svg)
+
+*Illustration only. The timings shown are examples.*
+
+**NICE-NOTE-008** (ADR-0013): At the point where the intake would hand over a turn while the agent is busy, it MUST ask the effect judgement first, after any complete and loop judgement, and the `dispatch` or `prompt` MUST carry the answer as its effect. A turn that section 8 turns into `ignore` is not handed over, and the effect judgement MUST NOT be asked for it.
+
+**NICE-NOTE-009** (ADR-0013): A `dispatch` or `prompt` emitted while the agent is not busy MUST NOT carry an effect, and the effect judgement MUST NOT be asked for it.
+
+![While the agent migrates a database, Alice narrows the task and then calls it off; the turns are handed over mid-work as change and as cancel.](../docs/demos/mid-work-change-cancel.svg)
+
+*Illustration only. The timings shown are examples.*
+
+**NICE-NOTE-010** (ADR-0013): A mid-work turn MUST NOT end the agent's being busy, whatever its effect. Only `agent_done` does.
+
+### 9.2 Notifications
+
+**NICE-NOTE-011** (ADR-0013): While the agent is busy, the intake MUST send it a notification for every edit or deletion of a message in a turn handed over since it became busy. The intake MUST NOT send a notification for a message. A message reaches the agent only in a turn.
+
+### 9.3 Acknowledgement
+
+![Alice asks for a long task; the agent stays silent past the acknowledgement timeout, is told to acknowledge, says it has started, and reports back when done.](../docs/demos/long-task.svg)
+
+*Illustration only. The timings shown are examples.*
+
+**NICE-NOTE-012** (ADR-0014): An intake MAY be configured without an acknowledgement timeout. Otherwise it MUST start the acknowledgement timeout at every `dispatch` and `prompt`, restarting it if it is running.
+
+**NICE-NOTE-013** (ADR-0014): A message or reaction from this agent, or `agent_done`, MUST cancel the acknowledgement timeout.
+
+**NICE-NOTE-014** (ADR-0014): When the acknowledgement timeout lapses, the intake MUST send the agent one `acknowledge` notification. If it lapses at the same instant as another timer, the intake MUST handle the acknowledgement timeout first.
+
+NICE-NOTE-001, NICE-NOTE-002, NICE-NOTE-004 and NICE-NOTE-005 were withdrawn in version 0.2.0 (ADR-0013).
 
 ## 10. Guidance for agents
 
 This section is not normative for conformance (ADR-0004). It describes what an agent behind a conforming intake SHOULD do.
 
 - **Addressing.** The turn arrives unmarked. The agent SHOULD work out which messages are meant for it and answer only those.
+- **References.** A request often points at something said earlier or to someone else: "can you look into that?". The agent SHOULD resolve such references against the turn and the history, including messages that were not addressed to it, and SHOULD ask when it cannot tell what is meant.
+- **Minimal turns.** On a dispatch whose response is `minimal`, the agent SHOULD acknowledge with a reaction where the platform has reactions, and MAY send a brief reply instead. Without reactions it SHOULD send a brief reply, or stay silent where even that would be noise. Either way it SHOULD NOT write a full answer, and SHOULD send `agent_done`.
 - **Several requesters.** When a turn holds requests from more than one person, the agent SHOULD make clear who each part of its reply is for.
 - **Prompted turns.** On an incomplete turn, the agent SHOULD ask briefly what is missing, and MAY stay silent where a question would be noise, such as a lone greeting in a busy group.
-- **Notifications.** When notified of a message that corrects or extends the request it is working on, the agent SHOULD fold it in before replying and report it as handled in `agent_done`. When notified of an edit or deletion, it SHOULD act on the turn as it now stands.
+- **Long work.** On an `acknowledge` notification, the agent SHOULD send a short message saying it has started. A stock line is enough and needs no model, and so is a reaction where the platform has them. When the work is done it SHOULD report the result, and SHOULD send `agent_done` only after its last message about that work.
+- **Mid-work turns.** On `separate`, the agent SHOULD answer without stopping or restarting its work. On `change`, it SHOULD adjust the work and say what changed. On `cancel`, it SHOULD stop, confirm that it has stopped, and send `agent_done`. The effect is the intake's judgement: the agent MAY act otherwise when the turn plainly says otherwise.
+- **Edits and deletions.** When notified of an edit or deletion, the agent SHOULD act on the turn as it now stands.
 - **Reply placement.** The agent SHOULD reply in the thread the turn came from, and in a group SHOULD reply to or mention the requester when other messages have arrived in between.
 - **Pacing.** The agent SHOULD show a typing indicator while it works, where the platform allows, and SHOULD prefer one message over several unless the content is naturally separate.
 - **Other agents.** The agent SHOULD NOT mention another agent unless it needs something from it.

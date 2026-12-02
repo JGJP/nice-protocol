@@ -1,0 +1,27 @@
+id: mid-work-incomplete-turn-prompted-with-effect
+description: An incomplete turn that times out while the agent is busy is prompted mid-work, and the prompt carries an effect.
+covers: [NICE-NOTE-007, NICE-NOTE-008]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 5000, type: message, id: m2, sender: alice, text: "oh, and one more thing" }
+  - { at: 70000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: incomplete }
+  - { judgement: effect, answer: separate }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 5000, decision: wait }
+  - { at: 8000, decision: wait }
+  - { at: 68000, decision: prompt, turn: [m2], effect: separate }

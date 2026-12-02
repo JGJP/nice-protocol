@@ -1,0 +1,23 @@
+title: A question during long work is answered without stopping it
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 18
+steps:
+  - { at: 0, message: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 0, message: nice, text: "On it. I'll report back when the migration is done." }
+  - { at: 0, intake: idle, note: "the agent is busy with the migration" }
+  - { at: 1.0, typing: alice, for: 1.2 }
+  - { at: 2.2, message: alice, text: "by the way, what time is standup?" }
+  - { at: 2.2, intake: wait, note: "the turn opens as usual while the agent works" }
+  - { at: 2.2, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 5.2, intake: judgement, note: "effect on the work in progress? separate" }
+  - { at: 6.8, intake: dispatch, note: "handed over mid-work as separate" }
+  - { at: 7.2, typing: nice, for: 1.2 }
+  - { at: 8.4, message: nice, text: "Standup is at 10:00. The migration is still running." }
+  - { at: 8.4, intake: idle, note: "the agent is still busy with the migration" }
+  - { at: 12.5, typing: nice, for: 1.2 }
+  - { at: 13.7, message: nice, text: "Done: staging now runs on the new cluster." }
+  - { at: 14.1, intake: idle, note: "agent_done: nothing in progress" }

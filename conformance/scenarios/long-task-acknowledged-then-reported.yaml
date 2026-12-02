@@ -1,0 +1,31 @@
+id: long-task-acknowledged-then-reported
+description: The agent stays silent on a long task, so the intake tells it to acknowledge when the acknowledgement timeout lapses. Its own messages open no turn, and after agent_done the next turn is handed over as usual.
+covers: [NICE-NOTE-012, NICE-NOTE-013, NICE-NOTE-014, NICE-MODEL-006]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  acknowledgement_timeout: 5000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 8500, type: message, id: a1, sender: nice, text: "On it. I will report back when the migration is done." }
+  - { at: 60000, type: message, id: a2, sender: nice, text: "Done: staging now runs on the new cluster." }
+  - { at: 60000, type: agent_done }
+  - { at: 70000, type: message, id: m2, sender: alice, text: "thanks, and what time is standup?" }
+  - { at: 74000, type: message, id: a3, sender: nice, text: "Standup is at 10:00." }
+  - { at: 74000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 8000, notification: acknowledge }
+  - { at: 70000, decision: wait }
+  - { at: 73000, decision: dispatch, turn: [m2] }

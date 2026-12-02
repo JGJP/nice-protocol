@@ -1,0 +1,28 @@
+id: acknowledgement-restarts-at-mid-work-hand-over
+description: A mid-work hand-over restarts the acknowledgement timeout, so the agent is told to acknowledge five seconds after the second hand-over and not after the first.
+covers: [NICE-NOTE-012]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  acknowledgement_timeout: 5000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 4000, type: message, id: m2, sender: alice, text: "what time is standup?" }
+  - { at: 13000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: effect, answer: separate }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 4000, decision: wait }
+  - { at: 7000, decision: dispatch, turn: [m2], effect: separate }
+  - { at: 12000, notification: acknowledge }

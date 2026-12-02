@@ -1,0 +1,19 @@
+title: Thanks get a reaction, not a reply
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 13
+steps:
+  - { at: 0, message: alice, text: "what's the deploy status?" }
+  - { at: 0, message: nice, text: "The last deploy went out at 14:02 and is healthy." }
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 1.0, typing: alice, for: 1.0 }
+  - { at: 2.0, message: alice, id: m3, text: "great, thanks!" }
+  - { at: 2.0, intake: wait, note: "turn open, quiet window running" }
+  - { at: 2.0, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 5.0, intake: judgement, note: "what does the turn call for? minimal" }
+  - { at: 6.6, intake: dispatch, note: "dispatched as minimal: a reaction is enough" }
+  - { at: 7.4, reaction: nice, to: m3, emoji: "👍" }
+  - { at: 8.4, intake: idle, note: "agent_done: nothing in progress" }

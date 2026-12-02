@@ -1,0 +1,21 @@
+title: A request can point at a message meant for someone else
+room: "#team"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  bob: { name: Bob, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 16
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: bob, for: 1.0 }
+  - { at: 1.4, message: bob, text: "@Alice the deploy failed: timeout on db-2" }
+  - { at: 1.4, intake: ignore, note: "mentions only Alice: not for this agent" }
+  - { at: 3.0, typing: alice, for: 1.2 }
+  - { at: 4.2, message: alice, text: "@Nice can you look into that?" }
+  - { at: 4.2, intake: wait, note: "mentions this agent: turn open" }
+  - { at: 4.2, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 7.2, intake: dispatch, note: "handed over with history: Bob's message" }
+  - { at: 7.6, typing: nice, for: 1.6 }
+  - { at: 9.2, message: nice, text: "@Alice looking into the db-2 timeout Bob reported." }
+  - { at: 9.6, intake: idle, note: "agent_done: nothing in progress" }

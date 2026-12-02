@@ -1,0 +1,27 @@
+id: reply-target-without-replies-capability
+description: Without the replies capability the reply field is disregarded, so an old reply target is not added to the history.
+covers: [NICE-MODEL-012, NICE-MODEL-008]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 1
+events:
+  - { at: 0, type: message, id: m1, sender: bob, mentions: [alice], text: "the deploy failed with a timeout on db-2" }
+  - { at: 1000, type: message, id: m2, sender: bob, mentions: [alice], text: "lunch?" }
+  - { at: 3000, type: message, id: m3, sender: alice, mentions: [nice], reply_to: m1, text: "can you look into this?" }
+  - { at: 9000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: ignore }
+  - { at: 3000, decision: wait }
+  - { at: 6000, decision: dispatch, turn: [m3], history: [m2] }

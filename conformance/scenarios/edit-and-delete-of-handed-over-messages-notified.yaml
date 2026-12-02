@@ -1,0 +1,27 @@
+id: edit-and-delete-of-handed-over-messages-notified
+description: While the agent is busy, an edit and a deletion of messages it was handed each produce a notification and nothing else. After agent_done they produce nothing.
+covers: [NICE-NOTE-011, NICE-TURN-008]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 1000, type: message, id: m2, sender: alice, text: "tonight" }
+  - { at: 5000, type: edit, sender: alice, target: m1, text: "migrate the staging database to cluster B" }
+  - { at: 6000, type: delete, sender: alice, target: m2 }
+  - { at: 8000, type: agent_done }
+  - { at: 9000, type: edit, sender: alice, target: m1, text: "migrate the staging database" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 4000, decision: dispatch, turn: [m1, m2] }
+  - { at: 5000, notification: edit, target: m1 }
+  - { at: 6000, notification: delete, target: m2 }

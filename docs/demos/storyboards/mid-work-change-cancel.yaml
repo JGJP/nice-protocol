@@ -1,0 +1,29 @@
+title: Long work is changed, then called off
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 20
+steps:
+  - { at: 0, message: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 0, message: nice, text: "On it. I'll report back when the migration is done." }
+  - { at: 0, intake: idle, note: "the agent is busy with the migration" }
+  - { at: 1.0, typing: alice, for: 1.2 }
+  - { at: 2.2, message: alice, text: "only the users table please" }
+  - { at: 2.2, intake: wait, note: "the turn opens as usual while the agent works" }
+  - { at: 2.2, timer: "quiet window", for: 2.4, full: 2.4 }
+  - { at: 4.6, intake: judgement, note: "effect on the work in progress? change" }
+  - { at: 6.0, intake: dispatch, note: "handed over mid-work as change" }
+  - { at: 6.4, typing: nice, for: 1.0 }
+  - { at: 7.4, message: nice, text: "Understood: migrating only the users table." }
+  - { at: 7.4, intake: idle, note: "the agent is still busy" }
+  - { at: 9.0, typing: alice, for: 1.2 }
+  - { at: 10.2, message: alice, text: "stop, that's the wrong cluster" }
+  - { at: 10.2, intake: wait, note: "turn open, quiet window running" }
+  - { at: 10.2, timer: "quiet window", for: 2.4, full: 2.4 }
+  - { at: 12.6, intake: judgement, note: "effect on the work in progress? cancel" }
+  - { at: 14.0, intake: dispatch, note: "handed over mid-work as cancel" }
+  - { at: 14.4, typing: nice, for: 1.0 }
+  - { at: 15.4, message: nice, text: "Stopped. Nothing was moved to the new cluster." }
+  - { at: 15.8, intake: idle, note: "agent_done: nothing in progress" }

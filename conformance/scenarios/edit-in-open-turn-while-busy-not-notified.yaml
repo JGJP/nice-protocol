@@ -1,0 +1,27 @@
+id: edit-in-open-turn-while-busy-not-notified
+description: "An edit to a message in a turn that is still open while the agent is busy follows the turn rules: it restarts the quiet window and is not notified."
+covers: [NICE-NOTE-007, NICE-NOTE-011, NICE-TURN-004]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 5000, type: message, id: m2, sender: alice, text: "only the users tabel" }
+  - { at: 6000, type: edit, sender: alice, target: m2, text: "only the users table" }
+  - { at: 30000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: effect, answer: change }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 5000, decision: wait }
+  - { at: 9000, decision: dispatch, turn: [m2], effect: change }

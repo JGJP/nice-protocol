@@ -1,0 +1,29 @@
+id: history-has-own-messages-and-drops-deleted
+description: The history includes this agent's own messages and leaves out deleted ones.
+covers: [NICE-MODEL-011]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 10
+events:
+  - { at: 0, type: message, id: m1, sender: bob, mentions: [alice], text: "the deploy failed" }
+  - { at: 1000, type: message, id: m2, sender: bob, mentions: [alice], text: "timeout on db-2" }
+  - { at: 2000, type: delete, sender: bob, target: m1 }
+  - { at: 3000, type: message, id: a1, sender: nice, text: "Reminder: standup is at 10:00." }
+  - { at: 4000, type: message, id: m3, sender: alice, mentions: [nice], text: "can you look into the timeout?" }
+  - { at: 9000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: ignore }
+  - { at: 4000, decision: wait }
+  - { at: 7000, decision: dispatch, turn: [m3], history: [m2, a1] }

@@ -1,0 +1,29 @@
+id: prompt-carries-history
+description: A prompted turn is handed over with the history, as a dispatched one is.
+covers: [NICE-MODEL-010]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 10
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "what's the deploy status?" }
+  - { at: 4000, type: message, id: a1, sender: nice, text: "The last deploy went out at 14:02 and is healthy." }
+  - { at: 4000, type: agent_done }
+  - { at: 10000, type: message, id: m2, sender: alice, text: "hmm, about that" }
+  - { at: 74000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: incomplete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 10000, decision: wait }
+  - { at: 13000, decision: wait }
+  - { at: 73000, decision: prompt, turn: [m2], history: [m1, a1] }

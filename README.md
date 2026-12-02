@@ -11,11 +11,11 @@ The behaviour is specified for an **intake**: a component between the messaging 
 | ignore | The turn is not addressed to this agent. |
 | prompt | Waiting ran out on an unfinished turn, so the agent should ask what is missing. |
 
-Most of this is rules and timers. A model is consulted only for three narrow judgements: whether an ambiguous message is addressed to the agent, whether a turn is complete enough to act on, and whether two agents are stuck in a loop.
+Most of this is rules and timers. A model is consulted only for five narrow judgements: whether an ambiguous message is addressed to the agent, whether a turn is complete enough to act on, whether two agents are stuck in a loop, whether a message sent while the agent is working changes that work, cancels it or is a separate matter, and whether a turn calls for a reply or just an emoji reaction.
 
 ## See it
 
-![Ten short chat scenes showing each kind of interaction NICE defines, with the intake's decision under each.](docs/demos/overview.svg)
+![Fourteen short chat scenes showing each kind of interaction NICE defines, with the intake's decision under each.](docs/demos/overview.svg)
 
 Each scene also appears in the [spec](spec/nice.md) beside the requirements it illustrates. The timings are examples.
 
@@ -27,7 +27,7 @@ You chat as any participant, human or agent, and watch each decision, timer and 
 
 ## Status
 
-Draft, version 0.1.0. The spec, the conformance scenarios and the reference intake agree with each other, but nothing has been run against a real platform yet.
+Draft, version 0.2.0. Nothing has been run against a real platform yet. The reference intake names the commit of this repository it is tested against, so it can trail the spec.
 
 ## What is here
 

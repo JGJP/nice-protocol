@@ -51,7 +51,7 @@ A participant with at least one addressed message in the open turn.
 _Avoid_: Requester, active user
 
 **Judgement**:
-A named question with a fixed input and answer that the intake asks when its rules and timers cannot settle something. There are three: addressed, complete and loop. How an answer is computed is not part of NICE.
+A named question with a fixed input and answer that the intake asks when its rules and timers cannot settle something. There are five: addressed, complete, loop, effect and response. How an answer is computed is not part of NICE.
 _Avoid_: Classification, LLM call, evaluation, decision model
 
 **Agent-caused turn**:
@@ -68,20 +68,39 @@ Everything said in one conversation, by any participant, since the previous turn
 _Avoid_: Batch, burst, request, sequence
 
 **History**:
-The bounded run of messages from before the open turn that the agent can read alongside it.
+The most recent messages outside a turn, from any participant and whether addressed or not, that are handed over alongside it. A message the turn replies to is added even when it is older.
 _Avoid_: Context, backlog, transcript
+
+**History limit**:
+How many messages the history holds.
+
+**Response**:
+What a dispatched turn calls for from the agent: full, a reply in words, or minimal, no more than a sign that it was seen, as answered by the response judgement.
+_Avoid_: Weight, priority, reaction-only
 
 **Incomplete turn**:
 A turn the judgement says is not yet actionable, such as "hey, quick question" with no question.
 _Avoid_: Partial message, fragment
 
+**Busy**:
+Said of the agent from being handed a turn while it has nothing in progress until it reports that it is done.
+_Avoid_: Running, in flight, processing
+
+**Mid-work turn**:
+A turn handed over while the agent is busy.
+_Avoid_: Interjection, interruption, follow-up, held turn
+
+**Effect**:
+How a mid-work turn bears on the work in progress: separate, change or cancel, as answered by the effect judgement.
+_Avoid_: Interrupt, steer, priority
+
 **Notification**:
-What the intake sends the agent about a message, edit or deletion that arrives after the turn was dispatched.
+What the intake sends a busy agent outside a turn: that a message it was handed has been edited or deleted, or that it should acknowledge.
 _Avoid_: Late message, steer, interrupt
 
-**Busy**:
-Said of the agent between being handed a turn and reporting that it is done with it.
-_Avoid_: Running, in flight, processing
+**Acknowledge**:
+The notification telling a busy agent that it has been silent too long and should say it has started. Not the same as the sign a minimal turn calls for.
+_Avoid_: Nudge, ping, heartbeat
 
 ### Timers
 
@@ -101,6 +120,10 @@ How long a typing signal counts when nothing follows it.
 **Incomplete-turn timeout**:
 How long the intake holds an incomplete turn with no new activity before it decides to prompt.
 _Avoid_: Follow-up timeout
+
+**Acknowledgement timeout**:
+How long a busy agent may stay silent after being handed a turn before the intake tells it to acknowledge.
+_Avoid_: Ack timer, response timeout
 
 **Hard cap**:
 The longest a turn with an addressed message may stay open, whatever else is happening.

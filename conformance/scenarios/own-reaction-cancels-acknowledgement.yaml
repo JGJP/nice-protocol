@@ -1,0 +1,24 @@
+id: own-reaction-cancels-acknowledgement
+description: A reaction from the agent is a sign of life and cancels the acknowledgement timeout.
+covers: [NICE-NOTE-013]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, reactions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  acknowledgement_timeout: 5000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "great, thanks!" }
+  - { at: 4000, type: reaction, sender: nice, target: m1 }
+  - { at: 20000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: response, answer: minimal }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1], response: minimal }

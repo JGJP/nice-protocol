@@ -1,0 +1,22 @@
+id: agent-done-cancels-acknowledgement
+description: agent_done before the acknowledgement timeout lapses cancels it, even if the agent sent no message.
+covers: [NICE-NOTE-013]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  acknowledgement_timeout: 5000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 4000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }

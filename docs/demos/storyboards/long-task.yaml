@@ -1,0 +1,22 @@
+title: A long task is acknowledged first and reported when done
+room: "Direct message with Alice"
+self: nice
+participants:
+  alice: { name: Alice, kind: human }
+  nice: { name: Nice, kind: agent }
+end: 20
+steps:
+  - { at: 0, intake: idle, note: "no open turn" }
+  - { at: 0.4, typing: alice, for: 0.8 }
+  - { at: 1.2, message: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 1.2, intake: wait, note: "turn open, quiet window running" }
+  - { at: 1.2, timer: "quiet window", for: 3.0, full: 3.0 }
+  - { at: 4.2, intake: dispatch, note: "turn handed over, the agent is now busy" }
+  - { at: 4.2, timer: "acknowledgement timeout", for: 4.0, full: 4.0 }
+  - { at: 8.2, intake: notification, note: "silent too long: told to acknowledge" }
+  - { at: 8.6, typing: nice, for: 1.0 }
+  - { at: 9.6, message: nice, text: "On it. I'll report back when the migration is done." }
+  - { at: 9.6, intake: idle, note: "the agent is working, no open turn" }
+  - { at: 14.0, typing: nice, for: 1.2 }
+  - { at: 15.2, message: nice, text: "Done: staging now runs on the new cluster." }
+  - { at: 15.6, intake: idle, note: "agent_done: nothing in progress" }

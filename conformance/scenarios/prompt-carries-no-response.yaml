@@ -1,0 +1,22 @@
+id: prompt-carries-no-response
+description: A prompted turn carries no response, since the agent is to ask what is missing.
+covers: [NICE-RESP-002]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "thanks, and one more thing" }
+  - { at: 64000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: incomplete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: wait }
+  - { at: 63000, decision: prompt, turn: [m1] }

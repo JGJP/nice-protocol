@@ -1,0 +1,25 @@
+id: own-reaction-without-reactions-capability
+description: Without the reactions capability a reaction event is disregarded, so the agent's reaction does not cancel the acknowledgement timeout.
+covers: [NICE-NOTE-013, NICE-MODEL-008]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  acknowledgement_timeout: 5000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "great, thanks!" }
+  - { at: 4000, type: reaction, sender: nice, target: m1 }
+  - { at: 20000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: response, answer: minimal }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1], response: minimal }
+  - { at: 8000, notification: acknowledge }

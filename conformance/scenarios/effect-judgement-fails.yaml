@@ -1,0 +1,26 @@
+id: effect-judgement-fails
+description: When the effect judgement fails, the mid-work turn is handed over as separate, so the work is not disturbed.
+covers: [NICE-JUDG-006]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 5000, type: message, id: m2, sender: alice, text: "hmm, maybe hold off" }
+  - { at: 30000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: effect, answer: fail }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 5000, decision: wait }
+  - { at: 8000, decision: dispatch, turn: [m2], effect: separate }

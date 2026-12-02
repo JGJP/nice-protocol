@@ -1,0 +1,29 @@
+id: history-bounded-by-limit
+description: The history holds only the most recent messages outside the turn, up to the history limit.
+covers: [NICE-MODEL-011]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 2
+events:
+  - { at: 0, type: message, id: m1, sender: bob, mentions: [alice], text: "the deploy failed" }
+  - { at: 1000, type: message, id: m2, sender: bob, mentions: [alice], text: "timeout on db-2" }
+  - { at: 2000, type: message, id: m3, sender: bob, mentions: [alice], text: "third time this week" }
+  - { at: 3000, type: message, id: m4, sender: alice, mentions: [nice], text: "can you look into that?" }
+  - { at: 9000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: ignore }
+  - { at: 2000, decision: ignore }
+  - { at: 3000, decision: wait }
+  - { at: 6000, decision: dispatch, turn: [m4], history: [m2, m3] }

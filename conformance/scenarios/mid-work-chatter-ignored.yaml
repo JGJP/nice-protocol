@@ -1,0 +1,27 @@
+id: mid-work-chatter-ignored
+description: While the agent is busy, messages that are not addressed are resolved and ignored as usual, with no notification.
+covers: [NICE-NOTE-007, NICE-NOTE-011]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, mentions: [nice], text: "migrate the staging database" }
+  - { at: 5000, type: message, id: m2, sender: bob, mentions: [alice], text: "lunch?" }
+  - { at: 6000, type: message, id: m3, sender: bob, text: "anyone?" }
+  - { at: 7000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: addressed, answer: not_addressed }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 5000, decision: ignore }
+  - { at: 6000, decision: ignore }

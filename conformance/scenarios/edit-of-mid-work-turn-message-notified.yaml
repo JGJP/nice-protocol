@@ -1,0 +1,28 @@
+id: edit-of-mid-work-turn-message-notified
+description: A message handed over in a mid-work turn is one the agent was handed, so its later edit is notified.
+covers: [NICE-NOTE-011]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, edits]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the staging database to the new cluster" }
+  - { at: 5000, type: message, id: m2, sender: alice, text: "what time is standup?" }
+  - { at: 9000, type: edit, sender: alice, target: m2, text: "what time is standup tomorrow?" }
+  - { at: 30000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: effect, answer: separate }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 5000, decision: wait }
+  - { at: 8000, decision: dispatch, turn: [m2], effect: separate }
+  - { at: 9000, notification: edit, target: m2 }

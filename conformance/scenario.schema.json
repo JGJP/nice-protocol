@@ -42,10 +42,12 @@
         "quiet_window": { "type": "integer", "minimum": 1 },
         "extended_quiet_window": { "type": "integer", "minimum": 1 },
         "incomplete_turn_timeout": { "type": "integer", "minimum": 1 },
-        "hard_cap": { "type": "integer", "minimum": 1 }
+        "hard_cap": { "type": "integer", "minimum": 1 },
+        "acknowledgement_timeout": { "description": "Omit to configure the intake without one.", "type": "integer", "minimum": 1 }
       }
     },
     "backstop": { "type": "integer", "minimum": 1 },
+    "history_limit": { "description": "Messages. Needed by a scenario that lists a history.", "type": "integer", "minimum": 1 },
     "events": {
       "type": "array",
       "items": {
@@ -60,8 +62,7 @@
           "text": { "type": "string" },
           "mentions": { "type": "array", "items": { "type": "string" } },
           "reply_to": { "type": "string" },
-          "target": { "description": "The message an edit, delete or reaction applies to.", "type": "string" },
-          "handled": { "description": "On agent_done: notified messages the agent has already handled.", "type": "array", "items": { "type": "string" } }
+          "target": { "description": "The message an edit, delete or reaction applies to.", "type": "string" }
         }
       }
     },
@@ -73,8 +74,8 @@
         "additionalProperties": false,
         "required": ["judgement", "answer"],
         "properties": {
-          "judgement": { "enum": ["addressed", "complete", "loop"] },
-          "answer": { "enum": ["addressed", "not_addressed", "complete", "incomplete", "loop", "no_loop", "fail"] }
+          "judgement": { "enum": ["addressed", "complete", "loop", "effect", "response"] },
+          "answer": { "enum": ["addressed", "not_addressed", "complete", "incomplete", "loop", "no_loop", "separate", "change", "cancel", "full", "minimal", "fail"] }
         }
       }
     },
@@ -90,7 +91,11 @@
           "at": { "type": "integer", "minimum": 0 },
           "decision": { "enum": ["wait", "dispatch", "ignore", "prompt"] },
           "turn": { "description": "Message ids carried by a dispatch or prompt, in order.", "type": "array", "items": { "type": "string" } },
-          "notification": { "description": "Id of the message, edit target or delete target notified.", "type": "string" }
+          "effect": { "description": "On a dispatch or prompt handed over while the agent is busy.", "enum": ["separate", "change", "cancel"] },
+          "response": { "description": "On a dispatch. May be left out when full.", "enum": ["full", "minimal"] },
+          "history": { "description": "Message ids of the history handed over with a dispatch or prompt, in order. Checked only where listed.", "type": "array", "items": { "type": "string" } },
+          "notification": { "enum": ["edit", "delete", "acknowledge"] },
+          "target": { "description": "The message an edit or delete notification is about.", "type": "string" }
         }
       }
     }

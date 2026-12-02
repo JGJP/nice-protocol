@@ -9,4 +9,8 @@ scenes:
   - judgement-fails
   - edit-restarts
   - agent-loop
-  - busy-notification
+  - long-task
+  - mid-work-separate
+  - mid-work-change-cancel
+  - minimal-reaction
+  - reference-earlier-message

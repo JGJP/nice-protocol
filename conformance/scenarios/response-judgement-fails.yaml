@@ -1,0 +1,22 @@
+id: response-judgement-fails
+description: When the response judgement fails, the turn is dispatched as full, so a request is never left with only a reaction.
+covers: [NICE-JUDG-007]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "ok" }
+  - { at: 5000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: response, answer: fail }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1], response: full }
