@@ -21,9 +21,9 @@ Each scene also appears in the [spec](spec/nice.md) beside the requirements it i
 
 ## Try it
 
-**[Open the playground](https://jgjp.github.io/nice-intake/)**
+**[Open the playground](https://playground-production-34040b7a.up.railway.app/)**
 
-You chat as any participant, human or agent, and watch each decision, timer and judgement of the reference intake as it happens. The playground and the reference intake live in [nice-intake](https://github.com/JGJP/nice-intake).
+You chat as any participant, human or agent, and watch each decision, timer and judgement of the reference intake as it happens. The judgements are answered by Jev, a small decision model. The playground and the reference intake live in [nice-intake](https://github.com/JGJP/nice-intake).
 
 ## Status
 
