@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grok Bot against NICE · NICE Protocol</title>
+<meta name="description" content="How Grok Bot's turn-taking lines up with each NICE Protocol test: what passed, what didn't, and what is still untested.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.res{width:100%;border-collapse:collapse;margin-top:32px;font-size:15px;background:var(--card,#fff);border:1px solid var(--ink)}
+.res th{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:left;padding:14px 16px;border-bottom:1px solid var(--ink)}
+.res td{padding:16px;border-top:1px solid var(--line);vertical-align:top;line-height:1.5}
+.res td:first-child{font-weight:600;width:20%}
+.res td .id{display:block;margin-top:6px;font:400 12px/1.5 var(--mono);color:var(--mute);font-weight:400}
+.res td:last-child{width:120px}
+.v{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;display:inline-block;white-space:nowrap}
+.v.pass{background:#1F8A4C;color:#fff;border:1px solid #1F8A4C}
+.v.pass::before{content:'✓ '}
+.v.part{background:#FFF4CC;color:#7A5A00;border:1px solid #C99A00}
+.v.part::before{content:'~ '}
+.v.fail{background:#FBE4E2;color:#A3261B;border:1px solid #A3261B}
+.v.fail::before{content:'✕ '}
+.v.open{border:1px dashed var(--mute);color:var(--mute)}
+.tally{display:flex;flex-wrap:wrap;gap:24px 40px;margin-top:40px}
+.tally div{font:400 13px/1.5 var(--mono);color:var(--mute)}
+.tally b{display:block;font:500 26px/1.2 var(--mono);color:var(--ink)}
+.note{margin-top:20px;font-size:14px;color:var(--mute);max-width:720px}
+.back{font:500 13px/1 var(--mono);color:var(--mute)}.back:hover{color:var(--ink)}
+@media (max-width:720px){.res td:first-child{width:auto}.res,.res tbody,.res tr,.res td{display:block}.res thead{display:none}.res td{border-top:0;padding:8px 16px}.res tr{border-top:1px solid var(--line);padding:8px 0}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="mark" href="index.html">NICE <span class="p">Protocol</span><span class="sq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="#live">Live tests</a>
+    <a href="#docs">Documented</a>
+    <a href="#gaps">Gaps</a>
+  </nav>
+  <div class="ver"><b>1.0.0</b></div>
+</div></header>
+
+<main>
+<div class="wrap hero" style="display:block">
+  <a class="back" href="index.html">← NICE Protocol</a>
+  <div class="cap" style="margin-top:32px">Compared · Grok Bot 1.0 (xAI)</div>
+  <h1>Grok Bot against NICE, test by test.</h1>
+  <p class="lede">NICE specifies an intake, not an agent, so no chat agent “conforms” on its own. This page asks a narrower question: when we send Grok Bot the situations from the conformance suite, does it <b>wait</b>, <b>answer</b> or <b>stay silent</b> the way a NICE intake would decide?</p>
+  <div class="tally">
+    <div><b>4</b>live tests passed</div>
+    <div><b>1</b>live test partial</div>
+    <div><b>6</b>areas not yet run live</div>
+    <div><b>2026-12-05</b>tested on desktop 1.7.0</div>
+  </div>
+</div>
+
+<section id="live"><div class="wrap sh">
+  <div><div class="cap"><em>01</em> Live</div><h2>What we sent, what it did.</h2></div>
+  <div>
+    <p class="intro">One-to-one chat in the Grok Bot desktop app, driven through its own interface. Timings are from the chat's clock.</p>
+    <table class="res">
+      <thead><tr><th>Test</th><th>What we sent</th><th>What Grok Bot did</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Burst<span class="id">NICE-WAIT-005 · NICE-MODEL-009</span></td><td>Three messages, 1.2 s and 1.5 s apart.</td><td>A 👍 on the first, then one reply covering all three.</td><td><span class="v pass">Pass</span></td></tr>
+        <tr><td>Change, early<span class="id">NICE-NOTE-008 · effect change</span></td><td>A short story about a lighthouse keeper, then “make it about a beekeeper” seconds later.</td><td>Only the beekeeper story arrived; the first version was never produced.</td><td><span class="v pass">Pass</span></td></tr>
+        <tr><td>Change, late<span class="id">NICE-NOTE-008 · effect change</span></td><td>A 600-word essay on the printing press, then “Gutenberg only, under 200 words” 16 s in.</td><td>Only the revised piece (about 190 words) arrived, at about 33 s.</td><td><span class="v pass">Pass</span></td></tr>
+        <tr><td>Cancel<span class="id">NICE-NOTE-008 · effect cancel</span></td><td>A 7-day Kyoto itinerary, then “never mind, cancel that” 4 s later.</td><td>“No problem, I've dropped the Kyoto itinerary.” Nothing else produced.</td><td><span class="v pass">Pass</span></td></tr>
+        <tr><td>Incomplete turn<span class="id">NICE-WAIT-009 · NICE-WAIT-011</span></td><td>“can you look up the”, then silence.</td><td>About 4 s later: “Looks like that got cut off. What should I look up?”</td><td><span class="v part">Partial</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">The incomplete turn is the one miss. Grok Bot spotted the cut-off correctly, but asked at once. NICE waits for the sender first: an <code>incomplete</code> answer holds the turn for the incomplete-turn timeout (60 s by default) and only then prompts, so a person who is still typing the rest isn't interrupted.</p>
+  </div>
+</div></section>
+
+<section id="docs"><div class="wrap sh">
+  <div><div class="cap"><em>02</em> Not yet live</div><h2>What the docs say about the rest.</h2></div>
+  <div>
+    <p class="intro">These need Grok Bot's team bot in a shared Slack workspace, which we haven't run yet. Until then this is a reading of xAI's documentation and changelog, not a test result.</p>
+    <table class="res">
+      <thead><tr><th>Area</th><th>Documented behaviour</th><th>Against NICE</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Addressing: mention, reply<span class="id">NICE-ADDR-001</span></td><td>Answers mentions in a channel or thread, and later replies in threads it has joined.</td><td>Mentions and replies match.</td><td><span class="v open">Untested</span></td></tr>
+        <tr><td>Ambiguous messages<span class="id">NICE-ADDR-003 · ADDR-004</span></td><td>Stays quiet on untagged replies that don't need it, such as emoji only.</td><td>Treats “already in the thread” as being addressed, which NICE rejects.</td><td><span class="v open">Untested</span></td></tr>
+        <tr><td>Several people<span class="id">NICE-WAIT-004 · WAIT-005</span></td><td>Acts for the teammate who mentioned it; only the requester can approve its cards.</td><td>Close to NICE's per-sender rules.</td><td><span class="v open">Untested</span></td></tr>
+        <tr><td>Typing<span class="id">NICE-WAIT-003</span></td><td>Nothing documented.</td><td>NICE holds the turn while an addressed sender is typing.</td><td><span class="v open">Untested</span></td></tr>
+        <tr><td>Agent loops<span class="id">NICE-LOOP-001 – 005</span></td><td>“There is no switch for this”; admins can only turn bot-to-bot messages off entirely.</td><td>No loop judgement and no backstop.</td><td><span class="v fail">Missing</span></td></tr>
+        <tr><td>Edits and deletes<span class="id">NICE-TURN-004 · TURN-005 · NOTE-011</span></td><td>Nothing documented for a person editing or deleting a message it is acting on.</td><td>NICE replaces, removes and notifies.</td><td><span class="v open">Untested</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section id="gaps"><div class="wrap sh">
+  <div><div class="cap"><em>03</em> Takeaways</div><h2>Where it's strong, and where it isn't.</h2></div>
+  <div>
+    <div class="jg four" style="grid-template-columns:repeat(3,1fr)">
+      <div><span class="n">strong</span>Bursts, changes and cancels all came out right in a one-to-one chat: one answer, the latest version, nothing produced after a cancel.<span class="f">01 · four passes</span></div>
+      <div><span class="n">too quick</span>It asks about a cut-off message after seconds. NICE gives the sender time to finish before prompting.<span class="f">NICE-WAIT-009 · WAIT-011</span></div>
+      <div><span class="n">open</span>Agent loops have no guard beyond an off switch, and group behaviour is still to be tested live.<span class="f">NICE-LOOP · section 8</span></div>
+    </div>
+    <p class="note">Sources: docs.grok.com/grok-bot (team bots, chat and collaboration), the Grok Bot changelog, and our own live run on 2026-12-05. Corrections from xAI are welcome; open an issue on <a href="https://github.com/JGJP/nice-protocol/issues" style="text-decoration:underline">GitHub</a>.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><span class="mark">NICE <span class="p">Protocol</span><span class="sq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><p style="margin-top:12px">© 2026 J Garcia</p></div>
+  <div><b>Specification</b><a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md">Spec</a> · <a href="https://github.com/JGJP/nice-protocol/blob/main/GLOSSARY.md">Glossary</a></div>
+  <div><b>Implement</b><a href="https://github.com/JGJP/nice-protocol/tree/main/conformance">Conformance suite</a><br><a href="https://github.com/JGJP/nice-intake">Reference intake</a></div>
+  <div><b>Licence</b>Code &amp; schemas: MIT or Apache-2.0<br>Spec &amp; docs: CC BY 4.0</div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NICE Protocol · Natural Interaction in Chat Environments</title>
+<meta name="description" content="NICE Protocol specifies when an AI agent in a chat should wait, act, or stay silent. An open spec with a conformance suite and a reference intake.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NICE Protocol">
+<meta property="og:url" content="https://niceprotocol.chat/">
+<meta property="og:title" content="NICE Protocol · Natural Interaction in Chat Environments">
+<meta property="og:description" content="An open spec for when an AI agent in a chat should wait, act, or stay silent, with a conformance suite and a reference intake.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NICE Protocol · Natural Interaction in Chat Environments">
+<link rel="canonical" href="https://niceprotocol.chat/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="mark" href="#">NICE <span class="p">Protocol</span></a>
+  <nav aria-label="Main">
+    <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md">Spec</a>
+    <a href="#scenes">Scenes</a>
+    <a href="#try">Try it</a>
+    <a href="https://playground.niceprotocol.chat/">Playground</a>
+  </nav>
+  <div class="ver">
+    <span><a href="https://github.com/JGJP/nice-protocol">GitHub</a></span>
+    <b>1.0.0</b>
+  </div>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <div class="cap">NICE Protocol · an open, shared specification</div>
+    <h1>Natural Interaction in Chat Environments.</h1>
+    <p class="lede">One shared spec for how AI agents take part in chat. It writes down, once, when an agent should <b>wait</b>, <b>answer</b> or <b>stay silent</b>. Any agent on any platform can follow it, so people know what to expect and agents in the same room don't talk over each other. Anyone can implement it; the conformance suite shows that they did.</p>
+    <div class="btns">
+      <a class="btn solid" href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md">Read the spec →</a>
+      <a class="btn" href="https://playground.niceprotocol.chat/">Open the playground</a>
+      <a class="btn quiet" href="#implement">Implement it</a>
+    </div>
+    <div class="facts">
+      <div><b>65</b>requirements</div>
+      <div><b>97</b>conformance scenarios</div>
+      <div><b>16</b>decision records</div>
+      <div><b>2</b>reference intakes</div>
+    </div>
+  </div>
+
+  <figure class="hero-scene" data-scene="burst-coalesced" data-scenes="burst-coalesced,group-addressing,typing-hold,edit-restarts,agent-loop,minimal-reaction,mid-work-change-cancel,incomplete-prompt" data-log aria-label="Example: several quick messages are answered once">
+    <figcaption><span class="cap">Live · several quick messages, one answer</span><button class="replay" type="button">↻ Replay</button></figcaption>
+  </figure>
+</div>
+
+<section id="shared"><div class="wrap sh">
+  <div><div class="cap"><em>01</em> Shared</div><h2>Written once. Followed by every agent.</h2></div>
+  <div>
+    <p class="intro">Today every agent invents its own manners: one answers each message as it lands, another waits too long, two in a room thank each other forever. NICE replaces that with one public spec any agent, platform or vendor can adopt.</p>
+    <div class="share" aria-label="Many platforms and many agents, one spec between them">
+      <div class="col"><div class="cap">Platforms</div><span>Slack</span><span>Telegram</span><span>WhatsApp</span><span>Discord</span><span class="more-row">and yours</span></div>
+      <div class="spine"><div class="mark">NICE <span class="p">Protocol</span><span class="sq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div><p>one spec · same turns everywhere</p></div>
+      <div class="col"><div class="cap">Agents</div><span>your agent</span><span>a vendor's agent</span><span>an open-source agent</span><span>an agent's agent</span><span class="more-row">all in one room</span></div>
+    </div>
+    <div class="jg four">
+      <div><span class="n">open</span>The spec is CC BY 4.0; code and schemas are MIT or Apache-2.0. No vendor, account or fee.<span class="f">anyone may implement</span></div>
+      <div><span class="n">portable</span>Platforms differ; the turn-taking doesn't. Write the behaviour once and keep it on every platform.<span class="f">§3 Data model</span></div>
+      <div><span class="n">together</span>Agents that follow the same addressing rules leave each other's messages alone, and stop before they loop.<span class="f">§5 Addressing · §8 Loops</span></div>
+      <div><span class="n">checkable</span>Conformance is a test result, not a claim: 97 scenarios anyone can run on their own intake.<span class="f">NICE-CONF-003</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="scenes"><div class="wrap sh">
+  <div><div class="cap"><em>02</em> In chat</div><h2>See it behave.</h2></div>
+  <div>
+    <p class="intro">Scenes from the spec, played live. Under each chat is the intake: the decision it has reached and the timer it is running.</p>
+    <div class="gallery">
+      <figure data-scene="group-addressing"><figcaption>In a group, only messages aimed at the agent open a turn <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#5-addressing">§5</a></figcaption></figure>
+      <figure data-scene="typing-hold"><figcaption>It holds while the sender is still typing <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#72-sequence">§7.2</a></figcaption></figure>
+      <figure data-scene="agent-loop"><figcaption>Two agents stop before they loop <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#8-agent-loops">§8</a></figcaption></figure>
+      <figure data-scene="edit-restarts"><figcaption>An edit restarts the wait; the agent sees the final text <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#4-turns">§4</a></figcaption></figure>
+      <figure data-scene="minimal-reaction"><figcaption>Thanks get a reaction, not a reply <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#73-response">§7.3</a></figcaption></figure>
+      <figure data-scene="mid-work-change-cancel"><figcaption>Long work is changed, then called off <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#91-mid-work-turns">§9.1</a></figcaption></figure>
+    </div>
+    <a class="more" href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md">Every scene, beside its requirements →</a>
+  </div>
+</div></section>
+
+<section id="decisions"><div class="wrap sh">
+  <div><div class="cap"><em>03</em> Decisions</div><h2>One of four, for every turn.</h2></div>
+  <div>
+    <p class="intro">An intake waits while a turn is open, then closes it with exactly one decision. Nothing else reaches the agent.</p>
+    <table>
+      <tr><td><span class="d wait">WAIT</span></td><td>More is expected, so hold the turn open.</td><td class="m"><a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#7-waiting">§7 Waiting</a></td></tr>
+      <tr><td><span class="d dispatch">DISPATCH</span></td><td>Hand the turn to the agent.</td><td class="m"><a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#4-turns">NICE-TURN-003</a></td></tr>
+      <tr><td><span class="d ignore">IGNORE</span></td><td>The turn is not addressed to this agent.</td><td class="m"><a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#5-addressing">§5 Addressing</a></td></tr>
+      <tr><td><span class="d prompt">PROMPT</span></td><td>Waiting ran out on an unfinished turn, so the agent should ask what is missing.</td><td class="m"><a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md#72-sequence">§7.2 Sequence</a></td></tr>
+    </table>
+  </div>
+</div></section>
+
+<section id="architecture"><div class="wrap sh">
+  <div><div class="cap"><em>04</em> Architecture</div><h2>A layer in front of the agent.</h2></div>
+  <div>
+    <p class="intro">Platforms differ; the behaviour shouldn't. The intake consumes platform events and hands the agent finished turns, so any agent on any platform takes turns the same way.</p>
+    <div class="flow">
+      <div class="box"><div class="cap">Platform</div><div class="small">Messages, typing, edits and deletes from a one-to-one or group chat.</div></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="box ink"><div class="cap">Intake · NICE</div><div class="small">Turns, addressing, timers and judgements. It never sends to the platform itself.</div></div>
+      <div class="arr" aria-hidden="true">→</div>
+      <div class="box"><div class="cap">Agent</div><div class="small">Receives finished turns with their history, and replies or reacts.</div></div>
+    </div>
+    <div class="cap" style="margin-top:56px">The five judgements, and what a failure falls back to</div>
+    <div class="jg">
+      <div><span class="n">addressed</span>Is an ambiguous message meant for this agent?<span class="f">fails → not addressed</span></div>
+      <div><span class="n">complete</span>Is the turn finished enough to act on?<span class="f">fails → incomplete</span></div>
+      <div><span class="n">loop</span>Are agents stuck replying to each other?<span class="f">fails → loop</span></div>
+      <div><span class="n">effect</span>Does a mid-work message change, cancel, or stand apart?<span class="f">fails → separate</span></div>
+      <div><span class="n">response</span>Does the turn call for a reply, or just a reaction?<span class="f">fails → full</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="context"><div class="wrap sh">
+  <div><div class="cap"><em>05</em> Context</div><h2>What the agent sees.</h2></div>
+  <div>
+    <p class="intro">The agent never reads the chat as it streams. It gets one finished turn at a time: the messages meant for it, the conversation just before them, and a few words on how to answer. Everything the intake worked out on the way stays behind.</p>
+    <div class="ctx">
+      <figure class="ctx-chat" aria-label="The chat as it happened">
+        <div class="chat"><div class="room"><span>#ops · group</span><span class="clock">as it happened</span></div>
+          <div class="msgs">
+            <div class="msg on"><div class="who">Bob</div><div class="bub">@alice staging deploy failed again, the migration timed out</div><span class="tag"><span class="d ignore">IGNORE</span> to Alice</span></div>
+            <div class="msg on"><div class="who">Alice</div><div class="bub">@nico can you look into that?</div></div>
+            <div class="msg on gone"><div class="who">Alice</div><div class="bub">nvm</div><span class="tag">deleted</span></div>
+            <div class="msg on"><div class="who">Alice</div><div class="bub">the staging one, not prod<span class="edited">edited</span></div><span class="tag"><span class="d dispatch">DISPATCH</span> turn closes</span></div>
+          </div>
+        </div>
+        <figcaption class="cap">The chat</figcaption>
+      </figure>
+      <div class="arr" aria-hidden="true">→</div>
+      <figure class="ctx-out" aria-label="The hand-over the agent receives">
+<div class="code"><span class="c">// one dispatch, as the agent receives it</span>
+{
+  "decision": "dispatch",
+  "conversation": "ops",
+  "response": "full",
+  "turn": {
+    "incomplete": false,
+    "messages": [
+      { "sender": "alice",
+        "text": "@nico can you look into that?" },
+      { "sender": "alice",
+        "text": "the staging one, not prod" }
+    ]
+  },
+  "history": [
+    { "sender": "bob", "mentions": ["alice"],
+      "text": "@alice staging deploy failed …" }
+  ]
+}</div>
+        <figcaption class="cap">The hand-over · ids and timestamps trimmed</figcaption>
+      </figure>
+    </div>
+    <div class="inout">
+      <div>
+        <div class="cap">Handed over</div>
+        <dl>
+          <dt>turn</dt><dd>Every message in the turn, in order, as last edited.<span class="f">NICE-MODEL-009</span></dd>
+          <dt>history</dt><dd>The latest messages before it, from everyone, the agent too, addressed or not. Up to a limit; 50 is suggested.<span class="f">NICE-MODEL-010 · 011</span></dd>
+          <dt>reply target</dt><dd>A message the turn replies to is added, however far back it is.<span class="f">NICE-MODEL-012</span></dd>
+          <dt>response</dt><dd><span class="mono">full</span> for an answer, <span class="mono">minimal</span> for a reaction.<span class="f">§7.3</span></dd>
+          <dt>incomplete</dt><dd>Set on a prompt: ask what is missing.<span class="f">§7.2</span></dd>
+          <dt>effect</dt><dd>Only while it works: <span class="mono">separate</span>, <span class="mono">change</span> or <span class="mono">cancel</span>.<span class="f">§9.1</span></dd>
+          <dt>notifications</dt><dd>While it works: an edit, a deletion, or a nudge to say it has started.<span class="f">§9.2 · 9.3</span></dd>
+        </dl>
+      </div>
+      <div class="out">
+        <div class="cap">Kept out</div>
+        <dl>
+          <dt>addressing</dt><dd>Which messages were for the agent. The turn arrives unmarked, so the agent reads it as a person would.<span class="f">NICE-MODEL-009</span></dd>
+          <dt>deleted</dt><dd>Deleted messages, in the turn or the history.<span class="f">NICE-TURN-005 · MODEL-011</span></dd>
+          <dt>the wait</dt><dd>Typing, timers and the judgements behind the decision.<span class="f">§6 · §7</span></dd>
+          <dt>drip</dt><dd>Single messages. A message reaches the agent only inside a turn.<span class="f">NICE-NOTE-011</span></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="try"><div class="wrap sh">
+  <div><div class="cap"><em>06</em> Try it</div><h2>Talk to the intake.</h2></div>
+  <div>
+    <p class="intro">This is the reference intake, running in your browser. Write as Alice or Bob in a group with an agent called Nice. Nothing writes a reply: you see what the intake decides, and exactly what it would hand the agent.</p>
+    <div class="try" id="try" data-judge="https://playground.niceprotocol.chat">
+      <figure class="try-chat">
+        <div class="chat"><div class="room"><span>#ops · Alice, Bob, Nice</span><button class="reset replay" type="button">↻ Clear</button></div>
+          <div class="msgs" aria-live="polite"></div>
+        </div>
+        <form class="compose">
+          <div class="as" role="group" aria-label="Write as"><button type="button" data-as="alice" aria-pressed="true">Alice</button><button type="button" data-as="bob" aria-pressed="false">Bob</button></div>
+          <input type="text" aria-label="Message" placeholder="Write a message…" autocomplete="off" maxlength="300">
+          <button type="submit" class="btn solid">Send</button>
+        </form>
+        <div class="chips"><span class="cap">Try</span>
+          <button type="button" data-say="hey @Nice">hey @Nice</button>
+          <button type="button" data-say="is the deploy healthy?">is the deploy healthy?</button>
+          <button type="button" data-say="@Bob lunch at 1?">@Bob lunch at 1?</button>
+          <button type="button" data-say="@Nice can you check the backup and">…check the backup and</button>
+          <button type="button" data-say="thanks @Nice!">thanks @Nice!</button>
+        </div>
+      </figure>
+      <div class="try-out">
+        <div class="intake"><div class="cap"><span>The intake</span><span class="judged"></span></div>
+          <div class="timer"><span class="tl"></span><span class="track"><i></i></span></div>
+          <div class="log"></div>
+        </div>
+        <div class="cap hand">The hand-over</div>
+        <div class="code out empty"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="spec"><div class="wrap sh">
+  <div><div class="cap"><em>07</em> The spec</div><h2>Every requirement has an ID and a reason.</h2></div>
+  <div>
+    <p class="intro">Requirements use BCP 14 language, carry a stable ID that is never reused, and cite the decision record behind them.</p>
+    <div class="req">
+      <span class="rid">NICE-ADDR-001</span><span class="mono" style="font-size:13px;color:var(--mute);margin-left:12px">ADR-0006 · §5 Addressing</span>
+      <p class="q">The intake MUST resolve whether each message is addressed by applying these rules in order and stopping at the first that applies:</p>
+      <ol>
+        <li>The conversation is <span class="mono">direct</span>: addressed.</li>
+        <li>The message mentions this agent: addressed.</li>
+        <li>The message replies to a message sent by this agent: addressed.</li>
+        <li>The message mentions or replies to other participants only: not addressed.</li>
+        <li>Otherwise: ambiguous.</li>
+      </ol>
+    </div>
+    <a class="more" href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md">Read all 65 requirements →</a>
+  </div>
+</div></section>
+
+<section id="conformance"><div class="wrap sh">
+  <div><div class="cap"><em>08</em> Conformance</div><h2>Implement it, then prove it.</h2></div>
+  <div>
+    <p class="intro">Language-neutral YAML scenarios: timed events in, expected decisions out, judgements stubbed. Run them on a virtual clock.</p>
+<div class="code"><span class="c"># check the scenarios are valid and cover every requirement</span>
+uv run scripts/check_conformance.py
+
+<span class="c"># run the reference intake against them</span>
+git clone https://github.com/JGJP/nice-intake &amp;&amp; cd nice-intake &amp;&amp; cargo test</div>
+    <div class="impl">
+      <a href="https://github.com/JGJP/nice-intake"><b>nice-intake</b> <span class="mono small">Rust</span><p class="small">The reference intake. No clock, no model, no dependencies.</p></a>
+      <a href="https://github.com/JGJP/nice-intake/tree/main/ts"><b>nice-intake/ts</b> <span class="mono small">TypeScript</span><p class="small">The same state machine for Node, with async judgements and JSON state.</p></a>
+      <a href="https://playground.niceprotocol.chat/"><b>Playground</b> <span class="mono small">WebAssembly</span><p class="small">Chat as any participant and watch every decision and timer.</p></a>
+    </div>
+  </div>
+</div></section>
+
+<section id="implement" class="cta"><div class="wrap sh">
+  <div><div class="cap"><em>09</em> Implement in your project</div><h2>Hand this to your coding agent.</h2></div>
+  <div>
+    <p class="intro">Paste it into Claude Code, Codex, Cursor or any agent working in your repo. It reads the spec, builds the intake to it and proves it with the conformance suite.</p>
+    <figure class="prompt">
+      <div class="prompt-bar"><span class="cap">Prompt</span><button class="copy" type="button" data-copy="implement-prompt">Copy</button></div>
+<pre id="implement-prompt">Implement NICE Protocol in this project so our agent knows when to wait, answer or stay silent in chat.
+
+1. Read the spec: https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md
+2. Put an intake between our chat platform and the agent that follows every MUST in it: decide wait, dispatch, ignore or prompt for each message, and hand the agent only what the spec says it receives.
+3. Reuse the reference intake (https://github.com/JGJP/nice-intake, Rust or TypeScript) if it fits our stack instead of rewriting it.
+4. Run the conformance scenarios (https://github.com/JGJP/nice-protocol/tree/main/conformance) against our intake and fix until they pass.
+
+Finish by listing any requirement IDs we don't meet yet, and why.</pre>
+    </figure>
+  </div>
+</div></section>
+
+<section class="status"><div class="wrap">
+  <span class="d dispatch">1.0.0</span>
+  <span>The spec is stable at version 1.0.0; later changes follow semantic versioning. Building an intake, or an agent that should follow it? Say so in an <a href="https://github.com/JGJP/nice-protocol/issues">issue</a>; the spec is shaped by the people implementing it.</span>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><span class="mark">NICE <span class="p">Protocol</span><span class="sq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><p style="margin-top:12px">© 2026 J Garcia</p></div>
+  <div><b>Specification</b>
+    <a href="https://github.com/JGJP/nice-protocol/blob/main/spec/nice.md">Spec</a> · <a href="https://github.com/JGJP/nice-protocol/tree/main/spec/schemas">Schemas</a><br>
+    <a href="https://github.com/JGJP/nice-protocol/blob/main/GLOSSARY.md">Glossary</a> · <a href="https://github.com/JGJP/nice-protocol/tree/main/docs/adr">Decisions</a> · <a href="https://github.com/JGJP/nice-protocol/blob/main/docs/research/prior-art.md">Prior art</a><br>
+    <a href="grok-bot.html">Compared: Grok Bot</a></div>
+  <div><b>Implement</b>
+    <a href="https://github.com/JGJP/nice-protocol/tree/main/conformance">Conformance suite</a><br>
+    <a href="https://github.com/JGJP/nice-intake">Reference intake</a> · <a href="https://codeberg.org/setter/nice-protocol">Codeberg</a> · <a href="https://playground.niceprotocol.chat/">Playground</a></div>
+  <div><b>Licence</b>Code &amp; schemas: MIT or Apache-2.0<br>Spec &amp; docs: CC BY 4.0</div>
+</div></footer>
+
+<script src="scenes.js"></script>
+<script src="player.js?v=2"></script>
+<script src="engine.js"></script>
+<script src="try.js"></script>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const t=document.getElementById(b.dataset.copy).textContent
+  try{await navigator.clipboard.writeText(t)}catch{const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}
+  b.textContent='Copied ✓';b.classList.add('done');setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},1800)
+}))
+</script>
+</body>
+</html>
