@@ -1,0 +1,19 @@
+id: rescan-on-start-and-every-interval
+description: With backfill, the intake asks for a rescan when it starts and again each time the rescan interval lapses, with nothing else happening.
+covers: [NICE-SCAN-001]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, backfill]
+timers:
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  rescan_interval: 1800000
+events:
+  - { at: 3600000, type: agent_done }
+expect:
+  - { at: 0, request: rescan }
+  - { at: 1800000, request: rescan }
+  - { at: 3600000, request: rescan }

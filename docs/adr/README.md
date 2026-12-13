@@ -21,3 +21,4 @@ Architecture decision records in [MADR 4.0](https://adr.github.io/madr/) format.
 | [0015](0015-response-judgement-for-minimal-turns.md) | Judge whether a dispatched turn calls for a full reply or a minimal sign | accepted |
 | [0016](0016-history-is-specified-and-testable.md) | Specify what the history holds and make it testable | accepted |
 | [0017](0017-related-messages-extension.md) | Offer an optional extension that bundles related earlier messages with a handed-over turn | accepted |
+| [0018](0018-rescan-history-after-downtime.md) | Rescan each conversation's history on start and every rescan interval | accepted |

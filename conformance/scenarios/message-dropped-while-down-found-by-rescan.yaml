@@ -1,0 +1,32 @@
+id: message-dropped-while-down-found-by-rescan
+description: Alice's first message is handled live; her second never arrives, and the next rescan finds it and hands it over as if it had just arrived, without handling the first again.
+covers: [NICE-SCAN-001, NICE-SCAN-003, NICE-SCAN-005]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, backfill]
+timers:
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  rescan_interval: 1800000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "is the deploy done?" }
+  - { at: 10000, type: agent_done }
+  - type: backfill
+    at: 1801000
+    messages:
+      - { id: m1, sender: alice, sent: 0, text: "is the deploy done?" }
+      - { id: s1, sender: nice, sent: 5000, text: "Yes, it went out at noon." }
+      - { id: m2, sender: alice, sent: 600000, text: "can you also restart staging?" }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, request: rescan }
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 1800000, request: rescan }
+  - { at: 1801000, decision: wait }
+  - { at: 1804000, decision: dispatch, turn: [m2] }

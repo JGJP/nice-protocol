@@ -20,6 +20,7 @@ Each file in `scenarios/` is one scenario, validated by `scenario.schema.json`. 
 - `extensions` lists the extensions the intake is configured with; with none listed it has none. An intake that does not offer a listed extension skips the scenario. Under `related`, the scenario sets `related_search_limit` and `related_limit`, a `related` stub answers with a list of message ids or `fail`, and every `dispatch` and `prompt` lists `related`.
 - The agent is busy from a `dispatch` or `prompt` until an `agent_done` event. A scenario that needs the agent to be free again must include `agent_done`.
 - A message whose `sender` is `self` is one this agent sent.
+- With the `backfill` capability, the scenario sets `rescan_interval` and the intake starts at 0, so it emits `request: rescan` at 0 and at every lapse of the rescan interval. The rescan interval does not keep a scenario running. A `backfill` event lists the returned `messages`, each with `sent`, its send time; the intake began keeping state at 0. A message carried by an earlier event is seen.
 - `covers` lists the requirement IDs the scenario exercises. Requirements that no scenario can exercise are listed in `untestable.yaml` with the reason.
 
 ## Naming

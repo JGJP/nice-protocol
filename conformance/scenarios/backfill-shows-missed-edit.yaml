@@ -1,0 +1,25 @@
+id: backfill-shows-missed-edit
+description: A backfill shows that a message in the open turn was edited while the edit event was lost; the intake handles it as an edit, which restarts the quiet window.
+covers: [NICE-SCAN-005]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, edits, backfill]
+timers:
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  rescan_interval: 1800000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "deploy to staging" }
+  - type: backfill
+    at: 2000
+    messages:
+      - { id: m1, sender: alice, sent: 0, text: "deploy to production" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, request: rescan }
+  - { at: 0, decision: wait }
+  - { at: 5000, decision: dispatch, turn: [m1] }

@@ -74,6 +74,13 @@ _Avoid_: Context, backlog, transcript
 **History limit**:
 How many messages the history holds.
 
+**Rescan request**:
+An output asking the harness for a conversation's recent messages, answered with a backfill event.
+_Avoid_: Sync, poll, catch-up
+
+**Seen message**:
+A message a message or backfill event has already carried to the intake. It is never processed as a message again.
+
 **Related message**:
 An earlier message that the related judgement says a turn relates to, bundled with the turn and added to its history. Only with the related extension.
 _Avoid_: Context, retrieved message, reference
@@ -142,6 +149,10 @@ _Avoid_: Ack timer, response timeout
 **Hard cap**:
 The longest a turn with an addressed message may stay open, whatever else is happening.
 _Avoid_: Max wait, deadline
+
+**Rescan interval**:
+How often the intake asks for a conversation's recent messages, to find any it missed. Only with the backfill capability.
+_Avoid_: Poll interval, sync interval
 
 **Backstop**:
 An optional numeric limit on consecutive agent-caused dispatches.

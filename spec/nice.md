@@ -40,7 +40,7 @@ Version 0.1 covers text chat in one-to-one and group conversations. Voice, email
 
 ### 3.2 Events
 
-The intake consumes these events. Every event carries a conversation, a timestamp and, except for `agent_done`, a sender.
+The intake consumes these events. Every event carries a conversation, a timestamp and, except for `agent_done` and `backfill`, a sender.
 
 | Event | Meaning | Capability |
 |---|---|---|
@@ -51,6 +51,7 @@ The intake consumes these events. Every event carries a conversation, a timestam
 | `delete` | A participant removed an earlier message | `edits` |
 | `reaction` | A participant reacted to a message | `reactions` |
 | `agent_done` | The agent has no work left in progress in the conversation | always |
+| `backfill` | The platform returned the conversation's recent messages, after a rescan request | `backfill` |
 
 A `message` may carry `mentions` (capability `mentions`) and `reply_to` (capability `replies`).
 
@@ -62,13 +63,13 @@ A `message` may carry `mentions` (capability `mentions`) and `reply_to` (capabil
 
 ### 3.3 Capabilities
 
-**NICE-MODEL-007** (ADR-0004): The intake MUST be told which capabilities each conversation's platform provides: `typing`, `mentions`, `replies`, `threads`, `edits`, `reactions`, `participant_kind`.
+**NICE-MODEL-007** (ADR-0004): The intake MUST be told which capabilities each conversation's platform provides: `typing`, `mentions`, `replies`, `threads`, `edits`, `reactions`, `participant_kind`, `backfill`.
 
 **NICE-MODEL-008** (ADR-0004): The intake MUST NOT depend on a capability that was not declared, and MUST disregard any event or message field that belongs to an undeclared capability. The fallback for each absent capability is given where the capability is used.
 
 ### 3.4 Outputs
 
-The intake produces **decisions** and **notifications**.
+The intake produces **decisions**, **notifications** and, with the `backfill` capability, **rescan requests** (section 3.5).
 
 | Decision | Carries |
 |---|---|
@@ -92,6 +93,28 @@ A notification tells a busy agent one of three things: a message it was handed h
 **NICE-MODEL-012** (ADR-0016): With the `replies` capability, when a message in a handed-over turn replies to a message that is in neither the turn nor the history, the intake MUST add that message to the history, in its place in the conversation's order.
 
 The history limit is a number of messages and is configurable. A suggested value is 50, which is informative.
+
+### 3.5 Rescans
+
+An event can fail to reach the intake: the agent's host was down, the connection to the platform dropped, or the platform lost it. With the `backfill` capability the intake asks, now and then, for the conversation's recent messages, and handles any it missed.
+
+A rescan request names one conversation and asks the harness for its recent messages. The harness answers with a `backfill` event carrying them, each with its id, sender, the time it was sent, and its text, mentions and reply target as they now stand. A message is **seen** once a `message` or `backfill` event has carried it to the intake.
+
+**NICE-SCAN-001** (ADR-0018): With the `backfill` capability, the intake MUST emit a rescan request for each conversation it keeps state for when it starts, including when it restarts after a failure, and again whenever the rescan interval lapses. The rescan interval starts at each rescan request for the conversation.
+
+**NICE-SCAN-002** (ADR-0018): The rescan interval MUST be configurable, and an intake with the `backfill` capability MUST NOT be configured without one.
+
+**NICE-SCAN-003** (ADR-0018): For each message in a `backfill` event that has not been seen, is not from this agent, and was sent after the intake began keeping state for the conversation, the intake MUST behave as if a `message` event carrying it had arrived at the time of the `backfill` event. It MUST take these messages in the order they were sent.
+
+**NICE-SCAN-004** (ADR-0018): Any other unseen message in a `backfill` event MUST NOT open a turn, join a turn or count as addressed. It becomes part of the history, in its place in the conversation's order.
+
+**NICE-SCAN-005** (ADR-0018): A seen message in a `backfill` event MUST NOT be processed as a message again. With the `edits` capability, if its text or mentions differ from what the intake holds, the intake MUST behave as if an `edit` event from its sender had arrived at the time of the `backfill` event. A message missing from a `backfill` event MUST NOT be taken as deleted.
+
+**NICE-SCAN-006** (ADR-0018): With the `backfill` capability, a `message` event carrying a seen message MUST have no effect.
+
+**NICE-SCAN-007** (ADR-0018): With the `backfill` capability, the intake MUST keep the ids of the messages it has seen in each conversation, and the time it began keeping state for it, across restarts.
+
+Without the `backfill` capability the intake emits no rescan requests and disregards `backfill` events (NICE-MODEL-008).
 
 ## 4. Turns
 
@@ -188,6 +211,7 @@ A judgement fails when it returns an error or exceeds a time limit the intake se
 | incomplete-turn timeout | from an `incomplete` answer | 60 s |
 | hard cap | from the turn's first addressed message | 120 s |
 | acknowledgement timeout | from a `dispatch` or `prompt`, until this agent sends a message or reaction or reports `agent_done` | 5 s |
+| rescan interval | from each rescan request, with the `backfill` capability (section 3.5) | 30 min |
 
 Suggested values are informative.
 

@@ -1,0 +1,26 @@
+id: backfill-missing-message-not-deleted
+description: A backfill that leaves out a message in the open turn does not delete it, and an unchanged seen message has no effect.
+covers: [NICE-SCAN-005]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, edits, backfill]
+timers:
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  rescan_interval: 1800000
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "status?" }
+  - { at: 500, type: message, id: m2, sender: alice, text: "of the deploy" }
+  - type: backfill
+    at: 2000
+    messages:
+      - { id: m2, sender: alice, sent: 500, text: "of the deploy" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, request: rescan }
+  - { at: 0, decision: wait }
+  - { at: 3500, decision: dispatch, turn: [m1, m2] }

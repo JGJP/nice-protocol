@@ -30,7 +30,7 @@
     "capabilities": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["typing", "mentions", "replies", "threads", "edits", "reactions", "participant_kind"] }
+      "items": { "enum": ["typing", "mentions", "replies", "threads", "edits", "reactions", "participant_kind", "backfill"] }
     },
     "extensions": {
       "description": "Extensions the intake is configured with. An intake that does not offer one of them skips the scenario.",
@@ -49,7 +49,8 @@
         "extended_quiet_window": { "type": "integer", "minimum": 1 },
         "incomplete_turn_timeout": { "type": "integer", "minimum": 1 },
         "hard_cap": { "type": "integer", "minimum": 1 },
-        "acknowledgement_timeout": { "description": "Omit to configure the intake without one.", "type": "integer", "minimum": 1 }
+        "acknowledgement_timeout": { "description": "Omit to configure the intake without one.", "type": "integer", "minimum": 1 },
+        "rescan_interval": { "description": "Needed by a scenario with the backfill capability.", "type": "integer", "minimum": 1 }
       }
     },
     "backstop": { "type": "integer", "minimum": 1 },
@@ -64,13 +65,30 @@
         "required": ["at", "type"],
         "properties": {
           "at": { "description": "Milliseconds on the virtual clock.", "type": "integer", "minimum": 0 },
-          "type": { "enum": ["message", "typing_start", "typing_stop", "edit", "delete", "reaction", "agent_done"] },
+          "type": { "enum": ["message", "typing_start", "typing_stop", "edit", "delete", "reaction", "agent_done", "backfill"] },
           "id": { "type": "string" },
           "sender": { "type": "string" },
           "text": { "type": "string" },
           "mentions": { "type": "array", "items": { "type": "string" } },
           "reply_to": { "type": "string" },
-          "target": { "description": "The message an edit, delete or reaction applies to.", "type": "string" }
+          "target": { "description": "The message an edit, delete or reaction applies to.", "type": "string" },
+          "messages": {
+            "description": "On a backfill: the messages the platform returned.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "sender", "sent"],
+              "properties": {
+                "id": { "type": "string" },
+                "sender": { "type": "string" },
+                "sent": { "description": "When it was sent, in milliseconds on the virtual clock. Negative is before the scenario began.", "type": "integer" },
+                "text": { "type": "string" },
+                "mentions": { "type": "array", "items": { "type": "string" } },
+                "reply_to": { "type": "string" }
+              }
+            }
+          }
         }
       }
     },
@@ -99,7 +117,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["at"],
-        "oneOf": [{ "required": ["decision"] }, { "required": ["notification"] }],
+        "oneOf": [{ "required": ["decision"] }, { "required": ["notification"] }, { "required": ["request"] }],
         "properties": {
           "at": { "type": "integer", "minimum": 0 },
           "decision": { "enum": ["wait", "dispatch", "ignore", "prompt"] },
@@ -109,7 +127,8 @@
           "history": { "description": "Message ids of the history handed over with a dispatch or prompt, in order. Checked only where listed.", "type": "array", "items": { "type": "string" } },
           "related": { "description": "Message ids of the related messages carried by a dispatch or prompt, in order. Listed on every dispatch and prompt in a scenario with the related extension.", "type": "array", "items": { "type": "string" } },
           "notification": { "enum": ["edit", "delete", "acknowledge"] },
-          "target": { "description": "The message an edit or delete notification is about.", "type": "string" }
+          "target": { "description": "The message an edit or delete notification is about.", "type": "string" },
+          "request": { "description": "A rescan request.", "const": "rescan" }
         }
       }
     }

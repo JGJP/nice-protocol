@@ -1,0 +1,27 @@
+id: backfilled-old-and-own-messages-only-join-history
+description: A backfill brings a message sent before the intake began keeping state and one this agent sent; neither opens a turn, and both appear in the history of the next turn.
+covers: [NICE-SCAN-004]
+conversation: direct
+self: nice
+participants:
+  - id: alice
+capabilities: [typing, backfill]
+timers:
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+  rescan_interval: 1800000
+history_limit: 10
+events:
+  - type: backfill
+    at: 1000
+    messages:
+      - { id: o1, sender: alice, sent: -86400000, text: "can you check the invoices?" }
+      - { id: s1, sender: nice, sent: 500, text: "Morning!" }
+  - { at: 2000, type: message, id: m1, sender: alice, text: "hi, are you back?" }
+judgements:
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, request: rescan }
+  - { at: 2000, decision: wait }
+  - { at: 5000, decision: dispatch, turn: [m1], history: [o1, s1] }

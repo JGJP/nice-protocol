@@ -9,3 +9,5 @@ NICE-JUDG-002: Judgements are stubbed.
 NICE-WAIT-001: Timers are scenario input.
 NICE-NOTE-003: The scenario format has no output for cancelling or interrupting the agent.
 NICE-REL-003: Judgements are stubbed, so what the intake asks them with is not observable.
+NICE-SCAN-002: Timers are scenario input.
+NICE-SCAN-007: A scenario does not restart the intake.

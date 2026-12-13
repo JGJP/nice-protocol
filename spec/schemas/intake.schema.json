@@ -4,7 +4,7 @@
   "title": "NICE intake interface",
   "description": "The data an intake consumes and produces. No transport is implied.",
   "$defs": {
-    "capability": { "enum": ["typing", "mentions", "replies", "threads", "edits", "reactions", "participant_kind"] },
+    "capability": { "enum": ["typing", "mentions", "replies", "threads", "edits", "reactions", "participant_kind", "backfill"] },
     "participant": {
       "type": "object",
       "required": ["id"],
@@ -63,6 +63,10 @@
         },
         {
           "properties": { "type": { "const": "agent_done" } }
+        },
+        {
+          "required": ["messages"],
+          "properties": { "type": { "const": "backfill" }, "messages": { "description": "The conversation's recent messages as the platform now has them.", "type": "array", "items": { "$ref": "#/$defs/message" } } }
         }
       ]
     },
@@ -104,6 +108,16 @@
         "conversation": { "type": "string" },
         "timestamp": { "type": "integer" },
         "event": { "description": "The edit or delete event, for those notifications.", "$ref": "#/$defs/event" }
+      }
+    },
+    "rescan": {
+      "description": "A rescan request, answered with a backfill event.",
+      "type": "object",
+      "required": ["request", "conversation", "timestamp"],
+      "properties": {
+        "request": { "const": "rescan" },
+        "conversation": { "type": "string" },
+        "timestamp": { "type": "integer" }
       }
     }
   }
