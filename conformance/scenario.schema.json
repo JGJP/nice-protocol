@@ -32,6 +32,12 @@
       "uniqueItems": true,
       "items": { "enum": ["typing", "mentions", "replies", "threads", "edits", "reactions", "participant_kind"] }
     },
+    "extensions": {
+      "description": "Extensions the intake is configured with. An intake that does not offer one of them skips the scenario.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["related"] }
+    },
     "timers": {
       "description": "Milliseconds.",
       "type": "object",
@@ -48,6 +54,8 @@
     },
     "backstop": { "type": "integer", "minimum": 1 },
     "history_limit": { "description": "Messages. Needed by a scenario that lists a history.", "type": "integer", "minimum": 1 },
+    "related_search_limit": { "description": "Messages. Needed by a scenario with the related extension.", "type": "integer", "minimum": 1 },
+    "related_limit": { "description": "Messages. Needed by a scenario with the related extension.", "type": "integer", "minimum": 1 },
     "events": {
       "type": "array",
       "items": {
@@ -74,8 +82,13 @@
         "additionalProperties": false,
         "required": ["judgement", "answer"],
         "properties": {
-          "judgement": { "enum": ["addressed", "complete", "loop", "effect", "response"] },
-          "answer": { "enum": ["addressed", "not_addressed", "complete", "incomplete", "loop", "no_loop", "separate", "change", "cancel", "full", "minimal", "fail"] }
+          "judgement": { "enum": ["addressed", "complete", "loop", "effect", "response", "related"] },
+          "answer": {
+            "oneOf": [
+              { "enum": ["addressed", "not_addressed", "complete", "incomplete", "loop", "no_loop", "separate", "change", "cancel", "full", "minimal", "fail"] },
+              { "description": "A related answer: message ids.", "type": "array", "items": { "type": "string" } }
+            ]
+          }
         }
       }
     },
@@ -94,6 +107,7 @@
           "effect": { "description": "On a dispatch or prompt handed over while the agent is busy.", "enum": ["separate", "change", "cancel"] },
           "response": { "description": "On a dispatch. May be left out when full.", "enum": ["full", "minimal"] },
           "history": { "description": "Message ids of the history handed over with a dispatch or prompt, in order. Checked only where listed.", "type": "array", "items": { "type": "string" } },
+          "related": { "description": "Message ids of the related messages carried by a dispatch or prompt, in order. Listed on every dispatch and prompt in a scenario with the related extension.", "type": "array", "items": { "type": "string" } },
           "notification": { "enum": ["edit", "delete", "acknowledge"] },
           "target": { "description": "The message an edit or delete notification is about.", "type": "string" }
         }

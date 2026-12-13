@@ -1,0 +1,33 @@
+id: related-asked-after-effect-and-response
+description: A mid-work turn asks the related judgement last, after the effect and response judgements. An empty answer is carried as an empty related list.
+covers: [NICE-REL-001, NICE-REL-005]
+conversation: direct
+self: nice
+participants:
+  - { id: alice }
+capabilities: [typing, reactions]
+extensions: [related]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 1
+related_search_limit: 500
+related_limit: 10
+events:
+  - { at: 0, type: message, id: m1, sender: alice, text: "migrate the users table to the new schema" }
+  - { at: 4000, type: message, id: m2, sender: alice, text: "thanks!" }
+  - { at: 8000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: related, answer: [] }
+  - { judgement: complete, answer: complete }
+  - { judgement: effect, answer: separate }
+  - { judgement: response, answer: minimal }
+  - { judgement: related, answer: [m1] }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1], related: [] }
+  - { at: 4000, decision: wait }
+  - { at: 7000, decision: dispatch, turn: [m2], effect: separate, response: minimal, history: [m1], related: [m1] }

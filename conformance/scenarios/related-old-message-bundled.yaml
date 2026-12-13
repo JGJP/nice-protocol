@@ -1,0 +1,33 @@
+id: related-old-message-bundled
+description: Alice asks about a deploy that Bob reported before the history limit, with no reply link. The related judgement picks Bob's message, and it is handed over in the history and listed as related.
+covers: [NICE-EXT-001, NICE-REL-001, NICE-REL-005, NICE-REL-006]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions]
+extensions: [related]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 1
+related_search_limit: 500
+related_limit: 10
+events:
+  - { at: 0, type: message, id: m1, sender: bob, mentions: [alice], text: "the deploy failed with a timeout on db-2" }
+  - { at: 1000, type: message, id: m2, sender: bob, mentions: [alice], text: "lunch?" }
+  - { at: 2000, type: message, id: m3, sender: bob, mentions: [alice], text: "noon works" }
+  - { at: 3000, type: message, id: m4, sender: alice, mentions: [nice], text: "any news on the deploy?" }
+  - { at: 9000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: related, answer: [m1] }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: ignore }
+  - { at: 2000, decision: ignore }
+  - { at: 3000, decision: wait }
+  - { at: 6000, decision: dispatch, turn: [m4], history: [m1, m3], related: [m1] }

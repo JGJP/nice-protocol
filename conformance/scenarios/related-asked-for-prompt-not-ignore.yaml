@@ -1,0 +1,30 @@
+id: related-asked-for-prompt-not-ignore
+description: Chatter that is ignored does not ask the related judgement. An incomplete turn that is prompted does, and carries the related messages.
+covers: [NICE-REL-001, NICE-REL-002, NICE-REL-005]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions]
+extensions: [related]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 5
+related_search_limit: 500
+related_limit: 10
+events:
+  - { at: 0, type: message, id: m1, sender: bob, mentions: [alice], text: "the deploy failed with a timeout on db-2" }
+  - { at: 1000, type: message, id: m2, sender: alice, mentions: [nice], text: "hey, about the deploy" }
+  - { at: 70000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: incomplete }
+  - { judgement: related, answer: [m1] }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: wait }
+  - { at: 4000, decision: wait }
+  - { at: 64000, decision: prompt, turn: [m2], history: [m1], related: [m1] }

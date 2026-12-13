@@ -1,0 +1,36 @@
+id: related-answer-filtered-to-candidates
+description: The related judgement names a message beyond the related search limit, a deleted message, a message in the turn and an unknown id, as well as two candidates. Only the candidates are kept, and the related limit keeps the more recent of them.
+covers: [NICE-REL-004]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: bob }
+capabilities: [typing, mentions, edits]
+extensions: [related]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 1
+related_search_limit: 2
+related_limit: 1
+events:
+  - { at: 0, type: message, id: m1, sender: bob, mentions: [alice], text: "the deploy failed with a timeout on db-2" }
+  - { at: 1000, type: message, id: m2, sender: bob, mentions: [alice], text: "retrying it now" }
+  - { at: 2000, type: message, id: m3, sender: bob, mentions: [alice], text: "failed again, same timeout" }
+  - { at: 3000, type: message, id: m4, sender: bob, mentions: [alice], text: "maybe it's the db?" }
+  - { at: 3500, type: delete, sender: bob, target: m4 }
+  - { at: 4000, type: message, id: m5, sender: alice, mentions: [nice], text: "any news on the deploy?" }
+  - { at: 10000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: related, answer: [m1, m4, m5, x9, m2, m3] }
+expect:
+  - { at: 0, decision: ignore }
+  - { at: 1000, decision: ignore }
+  - { at: 2000, decision: ignore }
+  - { at: 3000, decision: ignore }
+  - { at: 4000, decision: wait }
+  - { at: 7000, decision: dispatch, turn: [m5], history: [m3], related: [m3] }

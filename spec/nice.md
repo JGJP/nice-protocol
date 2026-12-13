@@ -14,7 +14,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 ### 1.2 Requirement IDs
 
-Each normative statement has an ID of the form `NICE-<AREA>-NNN` followed by the ADR it derives from. IDs are never reused or renumbered. Sections 3 to 9 are normative. Section 10 is guidance and carries no conformance weight.
+Each normative statement has an ID of the form `NICE-<AREA>-NNN` followed by the ADR it derives from. IDs are never reused or renumbered. Sections 3 to 9 and 11 are normative. Section 10 is guidance and carries no conformance weight.
 
 ### 1.3 Scope
 
@@ -26,7 +26,7 @@ Version 0.1 covers text chat in one-to-one and group conversations. Voice, email
 
 **NICE-CONF-002** (ADR-0004): An intake MUST NOT send messages to the platform.
 
-**NICE-CONF-003** (ADR-0010): A conforming intake MUST produce the expected outputs for every scenario in `conformance/scenarios/` whose required capabilities it supports, when run on a virtual clock with the scenario's timer values and stubbed judgement answers.
+**NICE-CONF-003** (ADR-0010): A conforming intake MUST produce the expected outputs for every scenario in `conformance/scenarios/` whose required capabilities it supports, when run on a virtual clock with the scenario's timer values and stubbed judgement answers. A scenario that lists extensions applies only to an intake configured with them (section 11).
 
 ## 3. Data model
 
@@ -154,6 +154,7 @@ This agent having taken part in a thread does not make later messages in it addr
 | loop | the open agent-caused turn, with history | `loop`, `no_loop` |
 | effect | a turn about to be handed over mid-work, with the turns handed over since the agent became busy and history | `separate`, `change`, `cancel` |
 | response | a turn about to be dispatched, with history | `full`, `minimal` |
+| related | a turn about to be handed over, with history and candidates; only with the `related` extension (section 11.1) | a list of message ids, possibly empty |
 
 **NICE-JUDG-001** (ADR-0007): The intake MUST ask a judgement only at the points this document names.
 
@@ -323,6 +324,35 @@ This section is not normative for conformance (ADR-0004). It describes what an a
 - **Reply placement.** The agent SHOULD reply in the thread the turn came from, and in a group SHOULD reply to or mention the requester when other messages have arrived in between.
 - **Pacing.** The agent SHOULD show a typing indicator while it works, where the platform allows, and SHOULD prefer one message over several unless the content is naturally separate.
 - **Other agents.** The agent SHOULD NOT mention another agent unless it needs something from it.
+- **Related messages.** Where a turn carries `related` (section 11.1), the agent SHOULD read those messages first when resolving references, and SHOULD treat them as a hint: the turn's own words win when the two disagree. It SHOULD NOT answer a related message as if it were part of the turn.
+
+## 11. Extensions
+
+An extension is an optional, named set of requirements. Each applies only to an intake configured with it.
+
+**NICE-EXT-001** (ADR-0017): An intake MAY be configured with any extension in this section. Configured with one, it MUST meet that extension's requirements. Configured without one, it MUST behave as if that extension's section were absent.
+
+### 11.1 Related messages (`related`)
+
+A request often points at something said long before, with no reply link: "any news on the deploy?" after fifty messages of chatter. This extension has a judgement pick the earlier messages a turn relates to and bundles them with it.
+
+The **candidates** for a turn are the most recent messages of the conversation that are not in the turn and not deleted, up to the related search limit, in order and as last edited, from every participant, this agent included.
+
+**NICE-REL-001** (ADR-0017): At the point where the intake would emit `dispatch` or `prompt`, it MUST ask the related judgement, after any complete, loop, effect and response judgement, and MUST then emit that `dispatch` or `prompt` whatever the answer.
+
+**NICE-REL-002** (ADR-0017): The intake MUST NOT ask the related judgement for a turn it closes with `ignore`.
+
+**NICE-REL-003** (ADR-0017): The related judgement MUST be asked with the turn, its history and the candidates, and MUST NOT be given the intake's addressing results.
+
+**NICE-REL-004** (ADR-0017): The intake MUST discard every id in the answer that is not a candidate. If more than the related limit remain, it MUST keep only the most recent of them, up to the related limit. Those kept are the related messages.
+
+**NICE-REL-005** (ADR-0017): The `dispatch` or `prompt` MUST carry the ids of the related messages as `related`, in the conversation's order, empty when there are none.
+
+**NICE-REL-006** (ADR-0017): Each related message that is not already in the history MUST be added to it, in its place in the conversation's order. This is in addition to NICE-MODEL-011 and NICE-MODEL-012.
+
+**NICE-REL-007** (ADR-0017): If the related judgement fails, the turn MUST be handed over with no related messages.
+
+The related search limit and the related limit are numbers of messages and are configurable. Suggested values are 500 and 10, which are informative. The history limit does not bound either.
 
 ## References
 

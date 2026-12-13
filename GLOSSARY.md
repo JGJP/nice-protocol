@@ -51,7 +51,7 @@ A participant with at least one addressed message in the open turn.
 _Avoid_: Requester, active user
 
 **Judgement**:
-A named question with a fixed input and answer that the intake asks when its rules and timers cannot settle something. There are five: addressed, complete, loop, effect and response. How an answer is computed is not part of NICE.
+A named question with a fixed input and answer that the intake asks when its rules and timers cannot settle something. There are five: addressed, complete, loop, effect and response, and a sixth, related, with the related extension. How an answer is computed is not part of NICE.
 _Avoid_: Classification, LLM call, evaluation, decision model
 
 **Agent-caused turn**:
@@ -73,6 +73,20 @@ _Avoid_: Context, backlog, transcript
 
 **History limit**:
 How many messages the history holds.
+
+**Related message**:
+An earlier message that the related judgement says a turn relates to, bundled with the turn and added to its history. Only with the related extension.
+_Avoid_: Context, retrieved message, reference
+
+**Related search limit**:
+How far back, in messages, the related judgement may look.
+
+**Related limit**:
+The most related messages a turn may carry.
+
+**Extension**:
+An optional, named set of requirements that applies only to an intake configured with it.
+_Avoid_: Plugin, profile, feature flag
 
 **Response**:
 What a dispatched turn calls for from the agent: full, a reply in words, or minimal, no more than a sign that it was seen, as answered by the response judgement.
