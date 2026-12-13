@@ -1,5 +1,5 @@
 id: loop-backstop-reached
-description: With a backstop of 2, the second agent-caused dispatch brings the count to the backstop, and the third agent-caused turn is ignored without asking the loop judgement.
+description: With a backstop of 2, this agent answering each one, the second agent-caused dispatch brings the count to the backstop, and the third agent-caused turn is ignored without asking the loop judgement.
 covers: [NICE-LOOP-005]
 conversation: group
 self: nice
@@ -15,8 +15,10 @@ timers:
 backstop: 2
 events:
   - { at: 0, type: message, id: m1, sender: helper, text: "@nice here is the report", mentions: [nice] }
+  - { at: 4000, type: message, id: a1, sender: nice, text: "@helper thanks, got it" }
   - { at: 5000, type: agent_done }
   - { at: 10000, type: message, id: m2, sender: helper, text: "@nice here is part two", mentions: [nice] }
+  - { at: 14000, type: message, id: a2, sender: nice, text: "@helper thanks, got part two" }
   - { at: 15000, type: agent_done }
   - { at: 20000, type: message, id: m3, sender: helper, text: "@nice here is part three", mentions: [nice] }
 judgements:
@@ -30,4 +32,4 @@ expect:
   - { at: 10000, decision: wait }
   - { at: 13000, decision: dispatch, turn: [m2] }
   - { at: 20000, decision: wait }
-  - { at: 23000, decision: ignore }
+  - { at: 23000, decision: ignore, reason: loop }

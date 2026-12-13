@@ -1,0 +1,28 @@
+id: one-way-agent-turn-mid-work
+description: While this agent works on another agent's ask and has not yet replied, a follow-up from that agent is one-way, so no loop judgement is asked; it is handed over mid-work with its effect.
+covers: [NICE-LOOP-007, NICE-LOOP-008]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: echo, kind: agent }
+capabilities: [typing, mentions, participant_kind]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+events:
+  - { at: 0, type: message, id: m1, sender: echo, mentions: [nice], text: "please rerun the nightly backup" }
+  - { at: 5000, type: message, id: m2, sender: echo, mentions: [nice], text: "and send me the log when it is done" }
+  - { at: 9000, type: message, id: a1, sender: nice, text: "@echo backup rerun, log attached" }
+  - { at: 10000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: effect, answer: change }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 5000, decision: wait }
+  - { at: 8000, decision: dispatch, turn: [m2], effect: change }

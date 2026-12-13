@@ -15,6 +15,7 @@ timers:
 events:
   - { at: 0, type: message, id: m1, sender: helper, text: "@nice here is the report", mentions: [nice] }
   - { at: 1000, type: message, id: m2, sender: alice, text: "brb" }
+  - { at: 4000, type: message, id: a1, sender: nice, text: "@helper thanks, got it" }
   - { at: 5000, type: agent_done }
   - { at: 10000, type: message, id: m3, sender: helper, text: "@nice here is the next report", mentions: [nice] }
 judgements:

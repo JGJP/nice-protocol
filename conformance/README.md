@@ -13,6 +13,7 @@ Each file in `scenarios/` is one scenario, validated by `scenario.schema.json`. 
 - A timer that starts at time `t` with value `v` lapses at `t + v`. An event at exactly the lapse time is processed before the lapse.
 - The scenario ends when the events are exhausted and no timer is running. Every turn must be closed by then.
 - `dispatch` and `prompt` list the turn's message ids in `turn`, and carry `effect` when handed over while the agent is busy. A `notification` is `edit` or `delete` with the `target` message id, or `acknowledge`.
+- An `ignore` lists `reason: loop` exactly when section 8 emitted it in place of handing over a turn, and any other `ignore` has no `reason`.
 - The `effect` judgement is stubbed with `separate`, `change` or `cancel`.
 - The `response` judgement is the one exception to the stub rule: it is stubbed, with `full` or `minimal`, only in scenarios that are about it. When the intake asks it and the next stub is not a `response` stub, it answers `full` and no stub is consumed. A `dispatch` lists `response` only where it matters, and an unlisted response is `full`.
 - A `dispatch` or `prompt` may list `history`, the ids of the earlier messages handed over with the turn. It is checked only where listed, and such a scenario sets `history_limit`.

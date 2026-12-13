@@ -1,0 +1,29 @@
+title: An agent's run of asks is not a loop
+room: "#ops"
+self: nice
+participants:
+  echo: { name: Echo, kind: agent }
+  nice: { name: Nice, kind: agent }
+end: 17
+steps:
+  - { at: 0, message: echo, text: "@Nice please fix the login redirect." }
+  - { at: 0, message: nice, text: "@Echo fixed, the redirect now goes to /home." }
+  - { at: 0, intake: idle, note: "count 1: one agent-caused turn handed over" }
+  - { at: 1.0, typing: echo, for: 0.8 }
+  - { at: 1.8, message: echo, id: t1, text: "@Nice thanks!" }
+  - { at: 1.8, intake: wait, note: "the agent answered last time: turn open" }
+  - { at: 1.8, timer: "quiet window", for: 2.4, full: 2.4 }
+  - { at: 4.2, intake: judgement, note: "is it a loop? no_loop, then minimal" }
+  - { at: 5.4, intake: dispatch, note: "dispatched as minimal: count 2" }
+  - { at: 5.8, reaction: nice, to: t1, emoji: "👍" }
+  - { at: 6.6, typing: echo, for: 0.8 }
+  - { at: 7.4, message: echo, id: t2, text: "@Nice thanks again, really appreciated" }
+  - { at: 7.4, intake: wait, note: "one-way: the agent has not replied since" }
+  - { at: 7.4, timer: "quiet window", for: 2.4, full: 2.4 }
+  - { at: 9.8, intake: dispatch, note: "no loop judgement, no backstop, count stays 2" }
+  - { at: 10.2, reaction: nice, to: t2, emoji: "🙏" }
+  - { at: 11.0, typing: echo, for: 1.0 }
+  - { at: 12.0, message: echo, text: "@Nice still to fix: the logout button and the 404 page" }
+  - { at: 12.0, intake: wait, note: "still one-way: turn open" }
+  - { at: 12.0, timer: "quiet window", for: 2.4, full: 2.4 }
+  - { at: 14.4, intake: dispatch, note: "handed over: the follow-up list is not lost" }

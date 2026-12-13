@@ -57,6 +57,9 @@ _Avoid_: Classification, LLM call, evaluation, decision model
 **Agent-caused turn**:
 A turn whose addressed messages all come from other agents.
 
+**One-way turn**:
+An agent-caused turn that arrives when this agent has sent no message in the conversation since the last agent-caused turn it was handed. It cannot be part of a loop.
+
 **Loop**:
 An exchange between agents that has stopped being productive, as answered by the loop judgement.
 _Avoid_: Ping-pong, runaway

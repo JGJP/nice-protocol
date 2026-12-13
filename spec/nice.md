@@ -74,7 +74,7 @@ The intake produces **decisions**, **notifications** and, with the `backfill` ca
 | Decision | Carries |
 |---|---|
 | `wait` | nothing |
-| `ignore` | nothing |
+| `ignore` | the reason `loop` when section 8 emitted it in place of handing over a turn, otherwise nothing |
 | `dispatch` | the turn, its response, and its effect when handed over mid-work |
 | `prompt` | the turn, flagged incomplete, and its effect when handed over mid-work |
 
@@ -289,6 +289,18 @@ In this section, "handing over" a turn means emitting `dispatch` or `prompt` for
 
 **NICE-LOOP-005** (ADR-0008): An intake MAY enforce a backstop. When the count equals the backstop at the point where the intake would hand over an agent-caused turn, the intake MUST behave as if the loop judgement had answered `loop`, without asking it.
 
+A loop needs two sides. When one agent sends this agent a series of turns, an ask, a thanks, a follow-up, and this agent has not answered in between, the run is not a loop.
+
+![Another agent asks this agent for a fix, thanks it twice and then sends a list of follow-ups; the agent reacts to the thanks without replying, so the later turns are one-way and the list is dispatched.](../docs/demos/agent-one-way-run.svg)
+
+*Illustration only. The timings shown are examples.*
+
+**NICE-LOOP-007** (ADR-0019): An agent-caused turn is one-way when the intake has handed over an earlier agent-caused turn in the conversation and this agent has sent no message there since. A reaction is not a message.
+
+**NICE-LOOP-008** (ADR-0019): A one-way turn MUST NOT add to the count of NICE-LOOP-002, the intake MUST NOT ask the loop judgement for it, and the backstop of NICE-LOOP-005 MUST NOT apply to it.
+
+**NICE-LOOP-009** (ADR-0019): Every `ignore` that this section emits in place of handing over a turn MUST carry the reason `loop`. No other `ignore` carries a reason.
+
 ## 9. While the agent works
 
 **NICE-NOTE-006** (ADR-0013): The agent is busy from a `dispatch` or `prompt` emitted while it is not busy until the next `agent_done`. An `agent_done` that arrives while the agent is not busy MUST have no effect.
@@ -348,6 +360,7 @@ This section is not normative for conformance (ADR-0004). It describes what an a
 - **Reply placement.** The agent SHOULD reply in the thread the turn came from, and in a group SHOULD reply to or mention the requester when other messages have arrived in between.
 - **Pacing.** The agent SHOULD show a typing indicator while it works, where the platform allows, and SHOULD prefer one message over several unless the content is naturally separate.
 - **Other agents.** The agent SHOULD NOT mention another agent unless it needs something from it.
+- **Suppressed turns.** On an `ignore` with the reason `loop`, the harness SHOULD tell the sender once, until a human speaks, that this agent is not answering agents here until then, so a real request is not lost silently. A stock line is enough and needs no model. When a later turn is handed over, the agent SHOULD look in the history for requests it was held from and pick them up.
 - **Related messages.** Where a turn carries `related` (section 11.1), the agent SHOULD read those messages first when resolving references, and SHOULD treat them as a hint: the turn's own words win when the two disagree. It SHOULD NOT answer a related message as if it were part of the turn.
 
 ## 11. Extensions

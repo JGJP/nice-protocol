@@ -1,0 +1,38 @@
+id: loop-suppressed-request-carries-reason
+description: After this agent answers another agent and its thanks is judged a loop, a real request from that agent is ignored too, and both ignores carry the reason loop so the sender can be told; when a human then asks, the suppressed request is in the history.
+covers: [NICE-LOOP-004, NICE-LOOP-009]
+conversation: group
+self: nice
+participants:
+  - { id: alice }
+  - { id: helper, kind: agent }
+capabilities: [typing, mentions, participant_kind]
+timers:
+  typing_expiry: 10000
+  quiet_window: 3000
+  incomplete_turn_timeout: 60000
+  hard_cap: 120000
+history_limit: 10
+events:
+  - { at: 0, type: message, id: m1, sender: helper, text: "@nice please fix the login redirect", mentions: [nice] }
+  - { at: 4000, type: message, id: a1, sender: nice, text: "@helper fixed, it now goes to /home" }
+  - { at: 5000, type: agent_done }
+  - { at: 10000, type: message, id: m2, sender: helper, text: "@nice thanks!", mentions: [nice] }
+  - { at: 20000, type: message, id: m3, sender: helper, text: "@nice also please fix the 404 page", mentions: [nice] }
+  - { at: 30000, type: message, id: m4, sender: alice, text: "@nice did you see the 404 request?", mentions: [nice] }
+  - { at: 40000, type: agent_done }
+judgements:
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+  - { judgement: loop, answer: loop }
+  - { judgement: complete, answer: complete }
+  - { judgement: complete, answer: complete }
+expect:
+  - { at: 0, decision: wait }
+  - { at: 3000, decision: dispatch, turn: [m1] }
+  - { at: 10000, decision: wait }
+  - { at: 13000, decision: ignore, reason: loop }
+  - { at: 20000, decision: wait }
+  - { at: 23000, decision: ignore, reason: loop }
+  - { at: 30000, decision: wait }
+  - { at: 33000, decision: dispatch, turn: [m4], history: [m1, a1, m2, m3] }

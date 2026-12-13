@@ -126,6 +126,7 @@
           "response": { "description": "On a dispatch. May be left out when full.", "enum": ["full", "minimal"] },
           "history": { "description": "Message ids of the history handed over with a dispatch or prompt, in order. Checked only where listed.", "type": "array", "items": { "type": "string" } },
           "related": { "description": "Message ids of the related messages carried by a dispatch or prompt, in order. Listed on every dispatch and prompt in a scenario with the related extension.", "type": "array", "items": { "type": "string" } },
+          "reason": { "description": "On an ignore that section 8 emitted in place of handing over a turn.", "const": "loop" },
           "notification": { "enum": ["edit", "delete", "acknowledge"] },
           "target": { "description": "The message an edit or delete notification is about.", "type": "string" },
           "request": { "description": "A rescan request.", "const": "rescan" }

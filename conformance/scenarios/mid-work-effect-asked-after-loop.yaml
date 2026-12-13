@@ -13,6 +13,7 @@ timers:
   hard_cap: 120000
 events:
   - { at: 0, type: message, id: m1, sender: echo, mentions: [nice], text: "the nightly backup has finished" }
+  - { at: 4000, type: message, id: a1, sender: nice, text: "@echo thanks, on it" }
   - { at: 5000, type: message, id: m2, sender: echo, mentions: [nice], text: "correction: the backup failed, please rerun it" }
   - { at: 9000, type: agent_done }
 judgements:

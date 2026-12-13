@@ -22,3 +22,4 @@ Architecture decision records in [MADR 4.0](https://adr.github.io/madr/) format.
 | [0016](0016-history-is-specified-and-testable.md) | Specify what the history holds and make it testable | accepted |
 | [0017](0017-related-messages-extension.md) | Offer an optional extension that bundles related earlier messages with a handed-over turn | accepted |
 | [0018](0018-rescan-history-after-downtime.md) | Rescan each conversation's history on start and every rescan interval | accepted |
+| [0019](0019-one-way-agent-turns-and-loop-suppression-reason.md) | Exempt one-way agent turns from the loop count, and mark loop suppression on the ignore | accepted |
