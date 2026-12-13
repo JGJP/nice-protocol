@@ -21,13 +21,13 @@ Each scene also appears in the [spec](spec/nice.md) beside the requirements it i
 
 ## Try it
 
-**[Open the playground](https://playground-production-34040b7a.up.railway.app/)**
+**[Open the playground](https://playground.niceprotocol.chat/)**
 
 You chat as any participant, human or agent, and watch each decision, timer and judgement of the reference intake as it happens. The judgements are answered by Jev, a small decision model. The playground and the reference intake live in [nice-intake](https://github.com/JGJP/nice-intake).
 
 ## Status
 
-Draft, version 0.2.0. Nothing has been run against a real platform yet. The reference intake names the commit of this repository it is tested against, so it can trail the spec.
+Stable, version 1.0.0. Nothing has been run against a real platform yet. The reference intake names the commit of this repository it is tested against, so it can trail the spec.
 
 ## What is here
 

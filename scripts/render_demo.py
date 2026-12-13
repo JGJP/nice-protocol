@@ -25,26 +25,34 @@ HEADER = 44
 STRIP = 64
 BAND = 30
 LINE = 19
-CHAR = 7.3
+CHAR = 7.0
 FADE = 0.6
-HUMAN_COLOURS = ["#d97706", "#059669", "#db2777", "#7c3aed"]
+PILL_CHAR = 7.5
+INK, PAPER, LAYER, RULE, INK2, MUTE, FAINT = "#141414", "#FFFFFF", "#F3F3F1", "#E2E2DF", "#3A3A3A", "#6E6E6B", "#A9A9A5"
+# Decisions differ by outline and fill, never by hue, like the .d classes on the site.
 PILLS = {
-    "idle": ("#e5e7eb", "#4b5563"),
-    "wait": ("#fde68a", "#78350f"),
-    "dispatch": ("#bbf7d0", "#14532d"),
-    "ignore": ("#e5e7eb", "#374151"),
-    "prompt": ("#ddd6fe", "#4c1d95"),
-    "judgement": ("#bae6fd", "#0c4a6e"),
-    "notification": ("#fbcfe8", "#831843"),
+    "idle": {"text": MUTE},
+    "wait": {"text": INK, "stroke": INK, "dash": "3 2"},
+    "dispatch": {"text": PAPER, "fill": INK, "stroke": INK},
+    "ignore": {"text": MUTE, "stroke": RULE, "strike": True},
+    "prompt": {"text": INK, "stroke": INK},
+    "judgement": {"text": INK, "fill": LAYER, "stroke": INK, "dash": "1 2"},
+    "notification": {"text": INK, "stroke": INK2, "width": 3},
 }
+SANS = "font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+MONO = "font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 STYLE = (
-    "text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}"
-    ".title{font-size:14px;font-weight:600;fill:#1f2328}.scene{font-size:13px;font-weight:600;fill:#fff}.msg{font-size:14px}"
-    ".name{font-size:11px;fill:#6b7280}.initial{font-size:13px;font-weight:600;fill:#fff}"
-    ".badge{font-size:11px;font-weight:700;fill:#fff}.caption{font-size:10px;font-weight:700;fill:#6b7280;letter-spacing:.08em}"
-    ".pill{font-size:12px;font-weight:600}.note{font-size:12px;fill:#4b5563}.timer{font-size:9px;fill:#6b7280}"
-    ".edited{font-size:10px;font-style:italic;fill:#6b7280}.emoji{font-size:13px}"
-    "@keyframes dot{0%,60%,100%{opacity:.3}30%{opacity:1}}"
+    f"text{{{SANS}}}"
+    f".title{{{MONO};font-size:12px;font-weight:500;letter-spacing:.1em;fill:{INK}}}"
+    f".scene{{font-size:13px;font-weight:500;fill:{PAPER}}}.num{{{MONO};font-size:11px;letter-spacing:.08em;fill:{FAINT}}}"
+    ".msg{font-size:14px}"
+    f".name{{{MONO};font-size:10px;font-weight:500;letter-spacing:.06em;fill:{MUTE}}}"
+    f".initial{{{MONO};font-size:12px;font-weight:500}}"
+    f".caption{{{MONO};font-size:10px;font-weight:500;letter-spacing:.1em;fill:{MUTE}}}"
+    f".pill{{{MONO};font-size:11px;font-weight:500;letter-spacing:.08em}}.note{{font-size:12px;fill:{INK2}}}"
+    f".timer{{{MONO};font-size:9px;letter-spacing:.06em;fill:{MUTE}}}"
+    f".edited{{{MONO};font-size:9px;letter-spacing:.06em;fill:{MUTE}}}.emoji{{font-size:13px}}"
+    "@keyframes dot{0%,60%,100%{opacity:.2}30%{opacity:1}}"
     ".dot{animation:dot 1.2s infinite}.d1{animation-delay:.2s}.d2{animation-delay:.4s}"
 )
 ids = count(1)
@@ -101,7 +109,6 @@ def render(board, t0, total, frame, slots, chat_bottom):
     me = board["self"]
     steps = board["steps"]
     end = board["end"]
-    humans = [p for p, info in people.items() if info["kind"] == "human"]
     css = []
     local = None if frame is None else frame - t0
 
@@ -112,24 +119,22 @@ def render(board, t0, total, frame, slots, chat_bottom):
         info = people[person]
         x = W - PAD - AVATAR if person == me else PAD
         if info["kind"] == "agent":
-            return (
-                f'<rect x="{x}" y="{y}" width="{AVATAR}" height="{AVATAR}" rx="7" fill="{"#1e3a8a" if person == me else "#475569"}"/>'
-                f'<text x="{x + AVATAR / 2}" y="{y + 18}" class="badge" text-anchor="middle">AI</text>'
-            )
-        colour = HUMAN_COLOURS[humans.index(person) % len(HUMAN_COLOURS)]
-        return (
-            f'<circle cx="{x + AVATAR / 2}" cy="{y + AVATAR / 2}" r="{AVATAR / 2}" fill="{colour}"/>'
-            f'<text x="{x + AVATAR / 2}" y="{y + 19}" class="initial" text-anchor="middle">{escape(info["name"][0])}</text>'
-        )
+            box = f'<rect x="{x}" y="{y}" width="{AVATAR}" height="{AVATAR}" fill="{INK}"/>'
+            label, ink = "AI", PAPER
+        else:
+            box = f'<rect x="{x + 0.5}" y="{y + 0.5}" width="{AVATAR - 1}" height="{AVATAR - 1}" fill="{PAPER}" stroke="{INK}"/>'
+            label, ink = info["name"][:2].upper(), INK
+        return box + f'<text x="{x + AVATAR / 2}" y="{y + 18}" class="initial" fill="{ink}" text-anchor="middle">{escape(label)}</text>'
+
 
     def bubble(person, y, width, height, inner):
         x = W - PAD - AVATAR - 8 - width if person == me else PAD + AVATAR + 8
-        fill = "#2563eb" if person == me else "#e0e7ff" if people[person]["kind"] == "agent" else "#eef0f3"
-        return x, f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="14" fill="{fill}"/>{inner(x)}'
+        fill = INK if person == me else PAPER
+        return x, f'<rect x="{x}" y="{y}" width="{width}" height="{height}" fill="{fill}"/>{inner(x)}'
 
     def heading(person, slot):
         info = people[person]
-        label = f'{escape(info["name"])} · {info["kind"]}'
+        label = f'{escape(info["name"].upper())} · {info["kind"].upper()}'
         if person == me:
             name = f'<text x="{W - PAD - AVATAR - 8}" y="{slot["label_y"] + 11}" class="name" text-anchor="end">{label}</text>'
         else:
@@ -138,16 +143,18 @@ def render(board, t0, total, frame, slots, chat_bottom):
 
     strip_y = chat_bottom
     body = [
-        f'<rect x="0" y="0" width="{W}" height="{HEADER}" fill="#f8fafc"/><line x1="0" y1="{HEADER}" x2="{W}" y2="{HEADER}" stroke="#e5e7eb"/>'
-        f'<text x="{PAD}" y="27" class="title">{escape(board["room"])}</text>'
-        f'<rect x="0" y="{strip_y}" width="{W}" height="{STRIP}" fill="#f8fafc"/>'
-        f'<line x1="0" y1="{strip_y}" x2="{W}" y2="{strip_y}" stroke="#e5e7eb"/>'
+        f'<rect x="0" y="{HEADER}" width="{W}" height="{strip_y - HEADER}" fill="{LAYER}"/>'
+        f'<rect x="0" y="0" width="{W}" height="{HEADER}" fill="{PAPER}"/><line x1="0" y1="{HEADER - 0.5}" x2="{W}" y2="{HEADER - 0.5}" stroke="{RULE}"/>'
+        f'<text x="{PAD}" y="26" class="title">{escape(board["room"].upper())}</text>'
+        + "".join(f'<rect x="{W - PAD - 25 + i * 7}" y="20" width="4" height="4" fill="{INK}" opacity="{o}"/>' for i, o in enumerate((1, .6, .35, .15)))
+        + f'<rect x="0" y="{strip_y}" width="{W}" height="{STRIP}" fill="{PAPER}"/>'
+        f'<line x1="0" y1="{strip_y + 0.5}" x2="{W}" y2="{strip_y + 0.5}" stroke="{RULE}"/>'
         f'<text x="{PAD}" y="{strip_y + 26}" class="caption">INTAKE</text>'
     ]
 
     for slot in slots:
         person = slot["step"]["message"]
-        colour = "#ffffff" if person == me else "#1f2328"
+        colour = PAPER if person == me else INK
         versions = slot["versions"]
         for i, (version, lines) in enumerate(versions):
             until = versions[i + 1][0]["at"] if i + 1 < len(versions) else end - FADE
@@ -160,7 +167,7 @@ def render(board, t0, total, frame, slots, chat_bottom):
             x, parts = bubble(person, slot["y"], width, height, text)
             if i:
                 tag_x, anchor = (x - 6, "end") if person == me else (x + width + 6, "start")
-                parts += f'<text x="{tag_x}" y="{slot["y"] + height - 8}" class="edited" text-anchor="{anchor}">edited</text>'
+                parts += f'<text x="{tag_x}" y="{slot["y"] + height - 8}" class="edited" text-anchor="{anchor}">EDITED</text>'
             body.append(show(version["at"], until, parts, slide=not i))
         if slot["first"]:
             body.append(show(slot["step"]["at"], end - FADE, heading(person, slot), slide=True))
@@ -169,7 +176,7 @@ def render(board, t0, total, frame, slots, chat_bottom):
             x = W - PAD - AVATAR - 8 - 46 if person == me else PAD + AVATAR + 8 + 12
             y = slot["y"] + slot["height"] - 8
             chip = (
-                f'<rect x="{x}" y="{y}" width="34" height="22" rx="11" fill="#ffffff" stroke="#d1d5db"/>'
+                f'<rect x="{x + 0.5}" y="{y + 0.5}" width="33" height="21" fill="{PAPER}" stroke="{RULE}"/>'
                 f'<text x="{x + 17}" y="{y + 16}" class="emoji" text-anchor="middle">{escape(reaction["emoji"])}</text>'
             )
             body.append(show(reaction["at"], end - FADE, chip, slide=True))
@@ -184,9 +191,9 @@ def render(board, t0, total, frame, slots, chat_bottom):
         slot = next((s for s in later if s["step"]["message"] == person), later[0])
 
         def dots(x):
-            fill = "#dbeafe" if person == me else "#6b7280"
+            fill = PAPER if person == me else INK
             return "".join(
-                f'<circle class="dot d{i}" cx="{x + 18 + i * 11}" cy="{slot["y"] + 17}" r="3.5" fill="{fill}"/>' for i in range(3)
+                f'<rect class="dot d{i}" x="{x + 16 + i * 10}" y="{slot["y"] + 14.5}" width="5" height="5" fill="{fill}"/>' for i in range(3)
             )
 
         parts = bubble(person, slot["y"], 58, 34, dots)[1]
@@ -198,28 +205,38 @@ def render(board, t0, total, frame, slots, chat_bottom):
     states = [s for s in steps if "intake" in s]
     for i, step in enumerate(states):
         until = states[i + 1]["at"] if i + 1 < len(states) else end - FADE
-        fill, ink = PILLS[step["intake"]]
-        width = len(step["intake"]) * 7.6 + 22
-        parts = (
-            f'<rect x="76" y="{strip_y + 10}" width="{width}" height="24" rx="12" fill="{fill}"/>'
-            f'<text x="{76 + width / 2}" y="{strip_y + 26.5}" class="pill" fill="{ink}" text-anchor="middle">{step["intake"]}</text>'
-            f'<text x="{76 + width + 10}" y="{strip_y + 26.5}" class="note">{escape(step.get("note", ""))}</text>'
-        )
+        look = PILLS[step["intake"]]
+        label = step["intake"].upper()
+        text_w = len(label) * PILL_CHAR
+        boxed = "stroke" in look or "fill" in look
+        width = text_w + 16 if boxed else text_w
+        sw = look.get("width", 1)
+        parts = ""
+        if boxed:
+            dash = f' stroke-dasharray="{look["dash"]}"' if "dash" in look else ""
+            parts += (
+                f'<rect x="{76 + sw / 2}" y="{strip_y + 11 + sw / 2}" width="{width - sw}" height="{22 - sw}" '
+                f'fill="{look.get("fill", "none")}" stroke="{look["stroke"]}" stroke-width="{sw}"{dash}/>'
+            )
+        parts += f'<text x="{76 + width / 2}" y="{strip_y + 26}" class="pill" fill="{look["text"]}" text-anchor="middle">{label}</text>'
+        if look.get("strike"):
+            parts += f'<line x1="{76 + width / 2 - text_w / 2}" y1="{strip_y + 22}" x2="{76 + width / 2 + text_w / 2 - 1}" y2="{strip_y + 22}" stroke="{look["text"]}"/>'
+        parts += f'<text x="{76 + width + 10}" y="{strip_y + 26}" class="note">{escape(step.get("note", ""))}</text>'
         body.append(show(step["at"], until, parts))
 
     for step in steps:
         if "timer" not in step:
             continue
         start, until = step["at"], step["at"] + step["for"]
-        bar_x = PAD + len(step["timer"]) * 4.9 + 8
+        bar_x = PAD + len(step["timer"]) * 5.95 + 10
         bar_w = W - bar_x - PAD
         track = (
-            f'<rect x="{bar_x}" y="{strip_y + 44}" width="{bar_w}" height="6" rx="3" fill="#e5e7eb"/>'
-            f'<text x="{PAD}" y="{strip_y + 51}" class="timer">{escape(step["timer"])}</text>'
+            f'<rect x="{bar_x}" y="{strip_y + 46}" width="{bar_w}" height="2" fill="{RULE}"/>'
+            f'<text x="{PAD}" y="{strip_y + 50}" class="timer">{escape(step["timer"].upper())}</text>'
         )
         if frame is not None:
             done = min(1, max(0, (local - start) / step["full"]))
-            fill = f'<rect x="{bar_x}" y="{strip_y + 44}" width="{bar_w * done:.1f}" height="6" rx="3" fill="#f59e0b"/>'
+            fill = f'<rect x="{bar_x}" y="{strip_y + 46}" width="{bar_w * done:.1f}" height="2" fill="{INK}"/>'
         else:
             k = next(ids)
             a, b = 100 * (t0 + start) / total, 100 * (t0 + until) / total
@@ -228,7 +245,7 @@ def render(board, t0, total, frame, slots, chat_bottom):
                 f"@keyframes t{k}{{0%,{a:.3f}%{{transform:scaleX(0)}}{b:.3f}%,100%{{transform:scaleX({reached:.3f})}}}}"
                 f".t{k}{{transform-origin:{bar_x}px 0;transform:scaleX(0);animation:t{k} {total}s linear infinite}}"
             )
-            fill = f'<rect class="t{k}" x="{bar_x}" y="{strip_y + 44}" width="{bar_w}" height="6" rx="3" fill="#f59e0b"/>'
+            fill = f'<rect class="t{k}" x="{bar_x}" y="{strip_y + 46}" width="{bar_w}" height="2" fill="{INK}"/>'
         body.append(show(start, until, track + fill))
 
     return "".join(body), css
@@ -238,9 +255,8 @@ def document(title, inner, css, height):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" role="img">'
         f"<title>{escape(title)}</title><style>{STYLE}{''.join(css)}</style>"
-        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="12" fill="#ffffff" stroke="#d1d5db"/>'
-        f'<clipPath id="card"><rect width="{W}" height="{height}" rx="12"/></clipPath><g clip-path="url(#card)">'
-        f"{inner}</g></svg>\n"
+        f'<rect width="{W}" height="{height}" fill="{PAPER}"/>{inner}'
+        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" fill="none" stroke="{RULE}"/></svg>\n'
     )
 
 
@@ -256,13 +272,14 @@ def compilation(spec, frame):
     chat_bottom = max(bottom for _, bottom in layouts)
     total = sum(board["end"] for board in boards)
     css = []
-    body = [f'<rect x="0" y="0" width="{W}" height="{BAND}" fill="#1f2328"/>']
+    body = [f'<rect x="0" y="0" width="{W}" height="{BAND}" fill="{INK}"/>']
     t0 = 0
     for n, (board, (slots, _)) in enumerate(zip(boards, layouts), 1):
         inner, scene_css = render(board, t0, total, frame, slots, chat_bottom)
         css += scene_css
         scene = (
-            f'<text x="{PAD}" y="20" class="scene">{n} / {len(boards)} · {escape(board["title"])}</text>'
+            f'<text x="{PAD}" y="19.5" class="num">{n:02d}/{len(boards):02d}</text>'
+            f'<text x="{PAD + 52}" y="20" class="scene">{escape(board["title"])}</text>'
             f'<g transform="translate(0,{BAND})">{inner}</g>'
         )
         body.append(shown(css, total, frame, t0, t0 + board["end"], scene))

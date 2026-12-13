@@ -1,6 +1,6 @@
 # NICE: Natural Interaction in Chat Environments
 
-Version 0.2.0 (draft)
+Version 1.0.0
 
 ## 1. Introduction
 
